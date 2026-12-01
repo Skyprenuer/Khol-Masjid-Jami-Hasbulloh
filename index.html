@@ -26,6 +26,7 @@
     background: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
     box-shadow: 0 4px 14px rgba(6,95,70,.3), inset 0 1px 0 rgba(255,255,255,.1);
     transition: all .2s;
+    cursor: pointer;
   }
   .btn-islamic:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(6,95,70,.4); }
   .btn-islamic:active { transform: translateY(0); }
@@ -41,6 +42,7 @@
   .rt-done p { color: #64748b !important; }
   .fatihah-text { font-size: 3rem; line-height: 2.2; }
   @media (min-width: 768px) { .fatihah-text { font-size: 4rem; } }
+  .cursor-pointer { cursor: pointer; }
 </style>
 </head>
 <body class="bg-gradient-to-br from-emerald-50 via-amber-50 to-emerald-100 min-h-screen pattern-bg">
@@ -76,7 +78,7 @@
       <p class="mt-2 text-sm font-semibold text-emerald-900">Jami' Hasbulloh</p>
     </div>
     <div class="space-y-4">
-      <button onclick="openPasswordModal('absensi')" class="w-full bg-white rounded-2xl p-5 shadow-lg border-2 border-emerald-100 hover:border-emerald-400 transition-all group">
+      <button onclick="openPasswordModal('absensi')" class="w-full bg-white rounded-2xl p-5 shadow-lg border-2 border-emerald-100 hover:border-emerald-400 transition-all group cursor-pointer">
         <div class="flex items-center gap-4">
           <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-2xl shadow-md">📋</div>
           <div class="text-left flex-1">
@@ -85,7 +87,7 @@
           </div>
         </div>
       </button>
-      <button onclick="openPasswordModal('kolektor')" class="w-full bg-white rounded-2xl p-5 shadow-lg border-2 border-amber-100 hover:border-amber-400 transition-all group">
+      <button onclick="openPasswordModal('kolektor')" class="w-full bg-white rounded-2xl p-5 shadow-lg border-2 border-amber-100 hover:border-amber-400 transition-all group cursor-pointer">
         <div class="flex items-center gap-4">
           <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-2xl shadow-md">📝</div>
           <div class="text-left flex-1">
@@ -102,7 +104,7 @@
 <section id="page3" class="page min-h-screen px-4 py-6">
   <div class="max-w-md mx-auto">
     <div class="flex items-center justify-between mb-6">
-      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800">
+      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <h1 class="font-bold text-emerald-900 text-lg">Login Petugas</h1>
@@ -128,13 +130,13 @@
 <section id="page4" class="page min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
-      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800">
+      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <h1 class="font-bold text-emerald-900 text-lg">Kolektor Data</h1>
       <div class="flex items-center gap-2">
         <p class="text-xs text-slate-500">Petugas: <span id="kolPetugas" class="font-semibold text-emerald-800">-</span></p>
-        <button onclick="logoutKolektor()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Keluar</button>
+        <button onclick="logoutKolektor()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">Keluar</button>
       </div>
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md mb-4 border border-amber-200">
@@ -171,20 +173,20 @@
         <div class="pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between mb-2">
             <label class="block text-xs font-semibold text-emerald-800">Nama Almarhum/Almarhumah</label>
-            <button onclick="tambahAlmarhum()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium">+ Tambah</button>
+            <button onclick="tambahAlmarhum()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium cursor-pointer">+ Tambah</button>
           </div>
           <div id="almarhumList" class="space-y-2"></div>
         </div>
       </div>
       <div class="flex gap-2 mt-5 pt-4 border-t border-slate-100">
-        <button onclick="resetFormKolektor()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">Reset</button>
+        <button onclick="resetFormKolektor()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium cursor-pointer">Reset</button>
         <button onclick="simpanKolektor()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">💾 Simpan</button>
       </div>
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-semibold text-emerald-900 text-sm">📊 Statistik Data</h3>
-        <button id="btnHapusSemua" onclick="handleHapusSemua()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 relative">
+        <button id="btnHapusSemua" onclick="handleHapusSemua()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 relative cursor-pointer">
           <span id="btnHapusText">🗑️ Hapus Semua Data</span>
           <span id="btnHapusCounter" class="hidden absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white text-xs rounded-full flex items-center justify-center font-bold">5</span>
         </button>
@@ -197,19 +199,19 @@
 <section id="page5" class="page min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
-      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800">
+      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <h1 class="font-bold text-emerald-900 text-lg">Absensi Pengajian</h1>
       <div class="flex items-center gap-2">
         <p class="text-xs text-slate-500">Petugas: <span id="absPetugas" class="font-semibold text-emerald-800">-</span></p>
-        <button onclick="logoutAbsensi()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Keluar</button>
+        <button onclick="logoutAbsensi()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">Keluar</button>
       </div>
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md mb-4 border border-emerald-200">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-semibold text-emerald-900 text-sm">Pilih RT untuk Dibacakan</h3>
-        <button onclick="confirmResetBacaan()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 font-medium">🔄 Reset Bacaan</button>
+        <button onclick="confirmResetBacaan()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 font-medium cursor-pointer">🔄 Reset Bacaan</button>
       </div>
       <div id="rtList" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
     </div>
@@ -222,7 +224,7 @@
 <section id="page6" class="page min-h-screen px-4 py-6">
   <div class="max-w-3xl mx-auto">
     <div class="flex items-center justify-between mb-4">
-      <button onclick="kembaliKePilihRT()" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800">
+      <button onclick="kembaliKePilihRT()" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <h1 class="font-bold text-emerald-900 text-lg">RT <span id="currentRT">-</span></h1>
@@ -251,7 +253,7 @@
         <p class="text-sm text-slate-600 italic mt-4">"Kami persembahkan Al-Fatihah untuk para almarhum/almarhumah"</p>
       </div>
     </div>
-    <button onclick="lanjutSetelahFatihah()" class="mt-4 w-full py-3 rounded-lg btn-islamic text-white font-medium">Lanjutkan →</button>
+    <button onclick="lanjutSetelahFatihah()" class="mt-4 w-full py-3 rounded-lg btn-islamic text-white font-medium cursor-pointer">Lanjutkan →</button>
   </div>
 </section>
 
@@ -262,8 +264,8 @@
       <h2 class="text-2xl font-bold text-emerald-900 mb-2">Selesai!</h2>
       <p class="text-sm text-slate-600 mb-6">Semua RT sudah dibacakan. Terima kasih.</p>
       <div class="space-y-3">
-        <button onclick="confirmReset()" class="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium">🔄 Reset untuk Bulan Depan</button>
-        <button onclick="goToPage(2)" class="w-full py-3 rounded-lg border border-slate-300 text-slate-700 font-medium">Kembali ke Menu</button>
+        <button onclick="confirmReset()" class="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium cursor-pointer">🔄 Reset untuk Bulan Depan</button>
+        <button onclick="goToPage(2)" class="w-full py-3 rounded-lg border border-slate-300 text-slate-700 font-medium cursor-pointer">Kembali ke Menu</button>
       </div>
     </div>
   </div>
@@ -276,8 +278,8 @@
       <h2 class="text-2xl font-bold text-emerald-900 mb-2">RT <span id="selesaiRT">-</span> Selesai!</h2>
       <p class="text-sm text-slate-600 mb-6">Semua keluarga di RT ini sudah dibacakan.</p>
       <div class="space-y-3">
-        <button onclick="pilihRTSelanjutnya()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium">Baca RT Selanjutnya →</button>
-        <button onclick="goToPage(2)" class="w-full py-3 rounded-lg border border-slate-300 text-slate-700 font-medium">Kembali ke Menu</button>
+        <button onclick="pilihRTSelanjutnya()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium cursor-pointer">Baca RT Selanjutnya →</button>
+        <button onclick="goToPage(2)" class="w-full py-3 rounded-lg border border-slate-300 text-slate-700 font-medium cursor-pointer">Kembali ke Menu</button>
       </div>
     </div>
   </div>
@@ -293,8 +295,8 @@
     <input id="passwordInput" type="password" placeholder="••••" maxlength="10" onkeydown="if(event.key==='Enter')verifyPassword()" class="w-full input-islamic px-4 py-3 rounded-lg text-center text-lg font-semibold tracking-widest"/>
     <p id="passwordError" class="text-xs text-red-600 mt-2 text-center hidden">Password salah!</p>
     <div class="flex gap-2 mt-4">
-      <button onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">Batal</button>
-      <button onclick="verifyPassword()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">Masuk</button>
+      <button onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium cursor-pointer">Batal</button>
+      <button onclick="verifyPassword()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium cursor-pointer">Masuk</button>
     </div>
   </div>
 </div>
@@ -312,8 +314,8 @@
       <p class="text-sm font-semibold text-slate-900 mb-4">Konfirmasi ke-<span id="konfirmasiStep">1</span> dari 3</p>
     </div>
     <div class="flex gap-2">
-      <button onclick="batalHapus()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Batal</button>
-      <button onclick="konfirmasiHapusNext()" class="flex-1 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium">Ya, Lanjutkan</button>
+      <button onclick="batalHapus()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">Batal</button>
+      <button onclick="konfirmasiHapusNext()" class="flex-1 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium cursor-pointer">Ya, Lanjutkan</button>
     </div>
   </div>
 </div>
@@ -323,7 +325,7 @@
     <div id="hasilHapusIcon" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl mb-3"></div>
     <h3 id="hasilHapusTitle" class="font-bold text-lg mb-2"></h3>
     <p id="hasilHapusText" class="text-sm text-slate-600 mb-4"></p>
-    <button onclick="closeHasilHapus()" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-medium">OK</button>
+    <button onclick="closeHasilHapus()" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-medium cursor-pointer">OK</button>
   </div>
 </div>
 
@@ -451,7 +453,7 @@ function initFormKolektor() {
 function tambahAlmarhum() {
   const div = document.createElement('div');
   div.className = 'flex items-center gap-2 almarhum-item';
-  div.innerHTML = '<input type="text" placeholder="Nama Almarhum/Almarhumah" class="almarhum-input flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>';
+  div.innerHTML = '<input type="text" placeholder="Nama Almarhum/Almarhumah" class="almarhum-input flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>';
   document.getElementById('almarhumList').appendChild(div);
 }
 
@@ -598,7 +600,7 @@ function loadKeluargaToForm(id) {
   k.almarhum.forEach(function(nama) {
     const div = document.createElement('div');
     div.className = 'flex items-center gap-2 almarhum-item';
-    div.innerHTML = '<input type="text" value="' + escapeHtml(nama) + '" class="almarhum-input flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>';
+    div.innerHTML = '<input type="text" value="' + escapeHtml(nama) + '" class="almarhum-input flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>';
     document.getElementById('almarhumList').appendChild(div);
   });
   if (k.almarhum.length === 0) tambahAlmarhum();
@@ -636,7 +638,7 @@ function renderRTList() {
     const titleCls = isDone ? '' : 'text-emerald-900';
     const infoCls = isDone ? 'text-slate-500' : 'text-slate-600';
     const infoText = isDone ? 'Selesai ✓' : sisa + ' dari ' + count + ' keluarga';
-    return '<button onclick="pilihRT(\'' + rt + '\')" class="p-4 rounded-xl border-2 transition-all text-left ' + cls + '"><p class="text-lg font-bold ' + titleCls + '">RT ' + rt + '</p><p class="text-xs mt-1 ' + infoCls + '">' + infoText + '</p></button>';
+    return '<button onclick="pilihRT(\'' + rt + '\')" class="p-4 rounded-xl border-2 transition-all text-left ' + cls + ' cursor-pointer"><p class="text-lg font-bold ' + titleCls + '">RT ' + rt + '</p><p class="text-xs mt-1 ' + infoCls + '">' + infoText + '</p></button>';
   }).join('');
   if (rtList.length === 0) { container.innerHTML = '<p class="text-center text-slate-400 text-sm py-8">Belum ada data</p>'; }
   else if (allDone && rtList.length > 0) {
@@ -676,9 +678,9 @@ function renderCard() {
   document.getElementById('cardContainer').innerHTML = '<div class="bg-white rounded-2xl p-8 shadow-lg border-2 border-emerald-200"><div class="text-center mb-6"><p class="text-sm text-slate-500 mb-1">Keluarga</p><h2 class="text-3xl md:text-4xl font-bold text-emerald-900">' + escapeHtml(card.nama) + '</h2><p class="text-lg text-slate-600 mt-2">No. Rumah ' + escapeHtml(card.noRumah) + '</p></div><div class="border-t-2 border-amber-200 pt-6"><p class="text-center text-sm text-slate-500 mb-4">Almarhum/Almarhumah yang didoakan:</p><div class="space-y-2">' + almarhumHtml + '</div></div></div>';
   const btnContainer = document.getElementById('nextButtonContainer');
   if (currentIndex >= currentCards.length - 1) {
-    btnContainer.innerHTML = '<button onclick="selesaiRT()" class="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium">Selesai & Lanjutkan →</button>';
+    btnContainer.innerHTML = '<button onclick="selesaiRT()" class="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium cursor-pointer">Selesai & Lanjutkan →</button>';
   } else {
-    btnContainer.innerHTML = '<button onclick="nextCard()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium">Selanjutnya →</button>';
+    btnContainer.innerHTML = '<button onclick="nextCard()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium cursor-pointer">Selanjutnya →</button>';
   }
 }
 
