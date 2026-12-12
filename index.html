@@ -81,7 +81,7 @@
         <div class="flex items-center gap-4">
           <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-2xl shadow-md">📋</div>
           <div class="text-left flex-1">
-            <h3 class="font-bold text-emerald-900 text-lg">Absensi</h3>
+            <h3 class="font-bold text-emerald-900 text-lg">Khatmil Qur'an</h3>
             <p class="text-xs text-slate-500">Baca nama almarhum saat pengajian</p>
           </div>
         </div>
@@ -204,11 +204,15 @@
       <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <h1 class="font-bold text-emerald-900 text-lg">Absensi Pengajian</h1>
-      <div class="flex items-center gap-2">
-        <p class="text-xs text-slate-500">Petugas: <span id="absPetugas" class="font-semibold text-emerald-800">-</span></p>
-        <button onclick="logoutAbsensi()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">Keluar</button>
+      <div class="text-center flex-1">
+        <h1 class="arabic text-3xl md:text-4xl font-bold text-emerald-900 leading-tight">ختم القرآن</h1>
+        <p class="arabic text-lg md:text-xl text-emerald-700 mt-1">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       </div>
+      <div class="w-10"></div>
+    </div>
+    <div class="flex items-center justify-between mb-3">
+      <p class="text-xs text-slate-500">Petugas: <span id="absPetugas" class="font-semibold text-emerald-800">-</span></p>
+      <button onclick="logoutAbsensi()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">Keluar</button>
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md mb-4 border border-emerald-200">
       <div class="flex items-center justify-between mb-3">
@@ -229,7 +233,10 @@
       <button onclick="kembaliKePilihRT()" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <h1 class="font-bold text-emerald-900 text-lg">RT <span id="currentRT">-</span></h1>
+      <div class="text-center flex-1">
+        <h1 class="arabic text-2xl md:text-3xl font-bold text-emerald-900 leading-tight">ختم القرآن</h1>
+        <p class="arabic text-base md:text-lg text-emerald-700 mt-1">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      </div>
       <div class="text-sm text-slate-600">
         <span id="currentIndex">0</span>/<span id="totalCount">0</span> 
         <span class="text-xs text-emerald-700 ml-2">(Total: <span id="totalBacaDisplay">0</span>)</span>
@@ -351,7 +358,7 @@ let hapusKlikCount = 0;
 let hapusTimer = null;
 let konfirmasiStep = 0;
 let totalBacaCount = 0;
-let editId = null; // ID keluarga yang sedang diedit
+let editId = null;
 
 function normRt(rt) { return String(rt || '').padStart(3, '0'); }
 
@@ -377,7 +384,7 @@ const PASSWORDS = { absensi: '1234', kolektor: '4321' };
 
 function openPasswordModal(role) {
   currentRole = role;
-  document.getElementById('passwordInfo').textContent = role === 'absensi' ? 'Masuk ke Absensi' : 'Masuk ke Kolektor';
+  document.getElementById('passwordInfo').textContent = role === 'absensi' ? 'Khatmil Qur\'an' : 'Kolektor Data';
   document.getElementById('passwordInput').value = '';
   document.getElementById('passwordError').classList.add('hidden');
   document.getElementById('passwordModal').classList.remove('hidden');
@@ -390,7 +397,7 @@ function verifyPassword() {
   const val = document.getElementById('passwordInput').value;
   if (val === PASSWORDS[currentRole]) {
     closePasswordModal();
-    document.getElementById('loginRole').textContent = currentRole === 'absensi' ? 'Petugas Absensi' : 'Petugas Kolektor';
+    document.getElementById('loginRole').textContent = currentRole === 'absensi' ? 'Petugas Khatmil Qur\'an' : 'Petugas Kolektor';
     document.getElementById('petugasNama').value = '';
     goToPage(3);
   } else {
@@ -531,10 +538,8 @@ async function simpanKolektor() {
   try {
     let r;
     if (editId) {
-      // Mode UPDATE - kirim ID untuk update data existing
       r = await apiPost({ action: 'update', id: editId, nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
     } else {
-      // Mode CREATE - buat data baru
       r = await apiPost({ action: 'save', nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
     }
     
@@ -686,7 +691,7 @@ function loadKeluargaToForm(id) {
     document.getElementById('almarhumList').appendChild(div);
   });
   if (k.almarhum.length === 0) tambahAlmarhum();
-  setEditMode(k.id, k.nama); // Aktifkan mode edit
+  setEditMode(k.id, k.nama);
   showToast('Data dimuat, boleh edit/tambah almarhum', 'info');
 }
 
