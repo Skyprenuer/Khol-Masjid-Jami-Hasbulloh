@@ -41,6 +41,7 @@
   .fatihah-text { font-size: 3rem; line-height: 2.2; }
   @media (min-width: 768px) { .fatihah-text { font-size: 4rem; } }
   .cursor-pointer { cursor: pointer; }
+  .edit-mode-banner { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; }
 </style>
 </head>
 <body class="bg-gradient-to-br from-emerald-50 via-amber-50 to-emerald-100 min-h-screen pattern-bg">
@@ -142,8 +143,18 @@
       <input id="searchInput" type="text" placeholder="Ketik RT (016), No (17), nama, atau kombinasi..." oninput="searchKeluarga()" class="w-full input-islamic px-4 py-2.5 rounded-lg text-sm"/>
       <div id="searchResults" class="mt-3 space-y-2 max-h-64 overflow-y-auto scrollbar"></div>
     </div>
+    <div id="editBanner" class="hidden edit-mode-banner rounded-xl p-3 mb-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">✏️</span>
+        <div>
+          <p class="text-sm font-bold text-amber-900">Mode Edit Aktif</p>
+          <p class="text-xs text-amber-800">Mengubah data keluarga: <span id="editNamaDisplay" class="font-semibold">-</span></p>
+        </div>
+      </div>
+      <button onclick="cancelEdit()" class="text-xs px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-50 font-medium">Batal Edit</button>
+    </div>
     <div class="bg-white rounded-2xl p-5 shadow-md border border-amber-200 mb-4">
-      <h3 class="font-semibold text-emerald-900 mb-4 text-sm">📝 Input Data Baru / Edit</h3>
+      <h3 class="font-semibold text-emerald-900 mb-4 text-sm">📝 <span id="formTitle">Input Data Baru</span></h3>
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-emerald-800 mb-1">Nama Kepala Keluarga *</label>
@@ -171,7 +182,7 @@
       </div>
       <div class="flex gap-2 mt-5 pt-4 border-t border-slate-100">
         <button onclick="resetFormKolektor()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium cursor-pointer">Reset</button>
-        <button onclick="simpanKolektor()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">💾 Simpan</button>
+        <button id="btnSimpan" onclick="simpanKolektor()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">💾 Simpan</button>
       </div>
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200">
@@ -340,6 +351,7 @@ let hapusKlikCount = 0;
 let hapusTimer = null;
 let konfirmasiStep = 0;
 let totalBacaCount = 0;
+let editId = null; // ID keluarga yang sedang diedit
 
 function normRt(rt) { return String(rt || '').padStart(3, '0'); }
 
@@ -481,6 +493,22 @@ function resetFormKolektor() {
   document.getElementById('kolNoRumah').value = '';
   document.getElementById('almarhumList').innerHTML = '';
   tambahAlmarhum();
+  cancelEdit();
+}
+
+function cancelEdit() {
+  editId = null;
+  document.getElementById('editBanner').classList.add('hidden');
+  document.getElementById('formTitle').textContent = 'Input Data Baru';
+  document.getElementById('btnSimpan').innerHTML = '💾 Simpan';
+}
+
+function setEditMode(id, nama) {
+  editId = id;
+  document.getElementById('editBanner').classList.remove('hidden');
+  document.getElementById('editNamaDisplay').textContent = nama;
+  document.getElementById('formTitle').textContent = 'Edit Data Keluarga';
+  document.getElementById('btnSimpan').innerHTML = '💾 Update Data';
 }
 
 async function simpanKolektor() {
@@ -501,13 +529,22 @@ async function simpanKolektor() {
   if (almarhum.length === 0) { showToast('Minimal 1 almarhum', 'error'); return; }
   
   try {
-    const r = await apiPost({ action: 'save', nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
+    let r;
+    if (editId) {
+      // Mode UPDATE - kirim ID untuk update data existing
+      r = await apiPost({ action: 'update', id: editId, nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
+    } else {
+      // Mode CREATE - buat data baru
+      r = await apiPost({ action: 'save', nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
+    }
+    
     if (!r.ok) {
       if (r.error === 'duplicate') { showToast('⚠️ Data keluarga ini sudah ada di database', 'error'); }
       else { throw new Error(r.error); }
       return;
     }
-    showToast('Data tersimpan ✓');
+    
+    showToast(editId ? 'Data berhasil diupdate ✓' : 'Data tersimpan ✓');
     resetFormKolektor();
     loadAllData();
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
@@ -649,6 +686,7 @@ function loadKeluargaToForm(id) {
     document.getElementById('almarhumList').appendChild(div);
   });
   if (k.almarhum.length === 0) tambahAlmarhum();
+  setEditMode(k.id, k.nama); // Aktifkan mode edit
   showToast('Data dimuat, boleh edit/tambah almarhum', 'info');
 }
 
