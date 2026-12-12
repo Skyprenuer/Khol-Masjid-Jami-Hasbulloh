@@ -151,17 +151,9 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-emerald-800 mb-1">RT *</label>
-            <select id="kolRt" class="w-full input-islamic px-3 py-2.5 rounded-lg text-sm">
-              <option value="">-- Pilih --</option>
-              <option value="001">RT 001</option><option value="002">RT 002</option><option value="003">RT 003</option>
-              <option value="004">RT 004</option><option value="005">RT 005</option><option value="006">RT 006</option>
-              <option value="007">RT 007</option><option value="008">RT 008</option><option value="009">RT 009</option>
-              <option value="010">RT 010</option><option value="011">RT 011</option><option value="012">RT 012</option>
-              <option value="013">RT 013</option><option value="014">RT 014</option><option value="015">RT 015</option>
-              <option value="016">RT 016</option><option value="017">RT 017</option><option value="018">RT 018</option>
-              <option value="019">RT 019</option><option value="020">RT 020</option>
-            </select>
+            <label class="block text-xs font-semibold text-emerald-800 mb-1">RT * (ketik angka)</label>
+            <input id="kolRt" type="text" placeholder="Contoh: 016" maxlength="3" oninput="formatRtInput(this)" class="w-full input-islamic px-3 py-2.5 rounded-lg text-sm"/>
+            <p class="text-xs text-slate-500 mt-1">Ketik 3 digit (001-099)</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-emerald-800 mb-1">No Rumah *</label>
@@ -350,6 +342,12 @@ let totalBacaCount = 0;
 
 function normRt(rt) { return String(rt || '').padStart(3, '0'); }
 
+function formatRtInput(input) {
+  let val = input.value.replace(/\D/g, '');
+  if (val.length > 3) val = val.substring(0, 3);
+  input.value = val;
+}
+
 function goToPage(n) {
   document.querySelectorAll('section[id^="page"]').forEach(function(p) { 
     p.style.display = 'none';
@@ -477,7 +475,7 @@ function resetFormKolektor() {
 
 async function simpanKolektor() {
   const nama = document.getElementById('kolNama').value.trim();
-  const rt = document.getElementById('kolRt').value;
+  let rt = document.getElementById('kolRt').value.trim();
   const noRumah = document.getElementById('kolNoRumah').value.trim();
   const almarhumInputs = document.querySelectorAll('.almarhum-input');
   const almarhum = [];
@@ -485,8 +483,13 @@ async function simpanKolektor() {
     const v = i.value.trim();
     if (v) almarhum.push(v);
   });
+  
+  rt = normRt(rt);
+  
   if (!nama || !rt || !noRumah) { showToast('Lengkapi semua field', 'error'); return; }
+  if (!/^\d{3}$/.test(rt)) { showToast('RT harus 3 digit angka (001-099)', 'error'); return; }
   if (almarhum.length === 0) { showToast('Minimal 1 almarhum', 'error'); return; }
+  
   try {
     const r = await apiPost({ action: 'save', nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
     if (!r.ok) {
