@@ -52,7 +52,7 @@
 </head>
 <body class="bg-gradient-to-br from-emerald-50 via-amber-50 to-emerald-100 min-h-screen pattern-bg">
 
-<!-- ==================== PAGE 1: SPLASH ==================== -->
+<!-- PAGE 1: SPLASH -->
 <section id="page1" style="display:block" class="min-h-screen flex flex-col items-center justify-center px-4 py-8">
   <div class="text-center">
     <p class="arabic text-3xl md:text-4xl text-emerald-800 mb-2">بِسْمِ اللَّهِ</p>
@@ -68,7 +68,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 2: MENU UTAMA ==================== -->
+<!-- PAGE 2: MENU UTAMA -->
 <section id="page2" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-md mx-auto">
     <div class="flex items-center justify-between mb-6">
@@ -118,7 +118,7 @@
           <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-2xl shadow-md">📝</div>
           <div class="text-left flex-1">
             <h3 class="font-bold text-emerald-900 text-lg">Kolektor Data</h3>
-            <p class="text-xs text-slate-500">Input data keluarga & almarhum per RT</p>
+            <p class="text-xs text-slate-500">Validasi & siapkan RT untuk absensi</p>
           </div>
         </div>
       </button>
@@ -127,7 +127,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 3: LOGIN PETUGAS ==================== -->
+<!-- PAGE 3: LOGIN -->
 <section id="page3" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-md mx-auto">
     <div class="flex items-center justify-between mb-6">
@@ -154,7 +154,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 4: KOLEKTOR DATA ==================== -->
+<!-- PAGE 4: KOLEKTOR - DAFTAR RT BELUM SIAP -->
 <section id="page4" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
@@ -216,7 +216,7 @@
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-semibold text-emerald-900 text-sm">📊 Statistik Data</h3>
+        <h3 class="font-semibold text-emerald-900 text-sm">📊 RT Perlu Divalidasi</h3>
         <button id="btnHapusSemua" onclick="handleHapusSemua()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 relative cursor-pointer">
           <span id="btnHapusText">🗑️ Hapus Semua Data</span>
           <span id="btnHapusCounter" class="hidden absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white text-xs rounded-full flex items-center justify-center font-bold">5</span>
@@ -227,7 +227,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 5: KHATMIL QUR'AN (PILIH RT + SEARCH) ==================== -->
+<!-- PAGE 5: KHATMIL QUR'AN (ABSENSI) -->
 <section id="page5" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
@@ -265,27 +265,23 @@
       <p class="text-xs text-slate-500">Petugas: <span id="absPetugas" class="font-semibold text-emerald-800">-</span></p>
       <button onclick="logoutAbsensi()" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">Keluar</button>
     </div>
-
-    <!-- KARTU SEARCH -->
     <div class="bg-white rounded-2xl p-4 shadow-md mb-4 border border-emerald-200">
       <label class="block text-xs font-semibold text-emerald-800 mb-1">🔍 Cari Data untuk Dibaca / Dibaca Ulang</label>
-      <p class="text-xs text-slate-500 mb-2">Ketik RT, nama keluarga, atau no rumah. Data yang sudah tersimpan (termasuk yang sudah selesai) akan muncul di sini.</p>
+      <p class="text-xs text-slate-500 mb-2">Ketik RT, nama keluarga, atau no rumah.</p>
       <input id="absSearchInput" type="text" placeholder="Contoh: 017, ROHANI, 17, atau 017 ahmad..." oninput="searchAbsensi()" class="w-full input-islamic px-4 py-2.5 rounded-lg text-sm"/>
       <div id="absSearchResults" class="mt-3 space-y-2 max-h-80 overflow-y-auto scrollbar"></div>
     </div>
-
-    <!-- DAFTAR RT BELUM SELESAI -->
     <div class="bg-white rounded-2xl p-4 shadow-md mb-4 border border-emerald-200">
       <h3 class="font-semibold text-emerald-900 text-sm mb-3">RT yang Perlu Dibacakan</h3>
       <div id="rtList" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
     </div>
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-      💡 <b>Info:</b> Al-Fatihah muncul setiap <b>10 keluarga</b> (lintas RT). RT yang sudah selesai <b>otomatis disembunyikan</b> dari daftar, dan bisa dipanggil kembali lewat kolom pencarian di atas untuk dibaca ulang.
+      💡 <b>Info:</b> Al-Fatihah muncul setiap <b>10 keluarga</b> (lintas RT). RT yang sudah selesai <b>otomatis kembali ke Kolektor</b> untuk validasi bulan depan.
     </div>
   </div>
 </section>
 
-<!-- ==================== PAGE 6: HALAMAN BACA ==================== -->
+<!-- PAGE 6: HALAMAN BACA -->
 <section id="page6" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-3xl mx-auto">
     <div class="flex items-center justify-between mb-4">
@@ -295,7 +291,6 @@
       <div class="text-center flex-1">
         <h1 class="arabic text-2xl md:text-3xl font-bold text-emerald-900 leading-tight">ختم القرآن</h1>
         <p class="text-xs md:text-sm font-bold text-amber-700">MASJID JAMI' HASBULLOH BANJAREJO</p>
-        <!-- ✅ FIX: Elemen currentRT dikembalikan agar JS tidak error -->
         <p class="text-sm font-bold text-emerald-800 mt-1">RT <span id="currentRT">-</span></p>
       </div>
       <div class="text-sm text-slate-600">
@@ -308,7 +303,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 7: AL-FATIHAH ==================== -->
+<!-- PAGE 7: AL-FATIHAH -->
 <section id="page7" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-3xl mx-auto">
     <div class="flex items-center justify-between mb-4">
@@ -328,7 +323,7 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 8: SELESAI SEMUA ==================== -->
+<!-- PAGE 8: SELESAI SEMUA -->
 <section id="page8" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-md mx-auto">
     <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-emerald-200 text-center">
@@ -343,13 +338,13 @@
   </div>
 </section>
 
-<!-- ==================== PAGE 9: RT SELESAI ==================== -->
+<!-- PAGE 9: RT SELESAI -->
 <section id="page9" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-md mx-auto">
     <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-emerald-200 text-center">
       <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-4xl mb-4">📖</div>
       <h2 class="text-2xl font-bold text-emerald-900 mb-2">RT <span id="selesaiRT">-</span> Selesai!</h2>
-      <p class="text-sm text-slate-600 mb-6">Semua keluarga di RT ini sudah dibacakan.</p>
+      <p class="text-sm text-slate-600 mb-6">Semua keluarga di RT ini sudah dibacakan.<br>RT akan kembali ke Kolektor untuk validasi bulan depan.</p>
       <div class="space-y-3">
         <button onclick="pilihRTSelanjutnya()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium cursor-pointer">Baca RT Selanjutnya →</button>
         <button onclick="goToPage(2)" class="w-full py-3 rounded-lg border border-slate-300 text-slate-700 font-medium cursor-pointer">Kembali ke Menu</button>
@@ -358,7 +353,57 @@
   </div>
 </section>
 
-<!-- ==================== MODALS ==================== -->
+<!-- PAGE 10: DETAIL RT KOLEKTOR -->
+<section id="page10" style="display:none" class="min-h-screen px-4 py-6">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-center justify-between mb-5">
+      <button onclick="kembaliKeDaftarRTKolektor()" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h1 class="font-bold text-emerald-900 text-lg">RT <span id="detailRT">-</span> - Validasi Data</h1>
+      <div class="w-10"></div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-md border border-amber-200 mb-4">
+      <h3 class="font-semibold text-emerald-900 mb-4 text-sm">📝 Input Data Baru / Edit</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-emerald-800 mb-1">Nama Kepala Keluarga *</label>
+          <input id="kolNama2" type="text" placeholder="Contoh: H. Ahmad Sudrajat" class="w-full input-islamic px-3 py-2.5 rounded-lg text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-emerald-800 mb-1">RT * (ketik angka)</label>
+            <input id="kolRt2" type="text" placeholder="Contoh: 016" maxlength="3" oninput="formatRtInput(this)" class="w-full input-islamic px-3 py-2.5 rounded-lg text-sm"/>
+            <p class="text-xs text-slate-500 mt-1">Ketik 3 digit (001-099)</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-emerald-800 mb-1">No Rumah (opsional)</label>
+            <input id="kolNoRumah2" type="text" placeholder="Kosongkan jika tidak ada" class="w-full input-islamic px-3 py-2.5 rounded-lg text-sm"/>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-semibold text-emerald-800">Nama Almarhum/Almarhumah</label>
+            <button onclick="tambahAlmarhum2()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium cursor-pointer">+ Tambah</button>
+          </div>
+          <p class="text-xs text-slate-500 mb-2">💡 Tekan <b>Enter</b> untuk tambah kolom baru otomatis</p>
+          <div id="almarhumList2" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-5 pt-4 border-t border-slate-100">
+        <button onclick="resetFormKolektor2()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium cursor-pointer">Reset</button>
+        <button id="btnSimpan2" onclick="simpanKolektor2()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">💾 Simpan</button>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200 mb-4">
+      <h3 class="font-semibold text-emerald-900 text-sm mb-3">👥 Daftar Keluarga di RT Ini</h3>
+      <div id="daftarKeluargaRT" class="space-y-2 max-h-96 overflow-y-auto scrollbar"></div>
+    </div>
+    <button onclick="siapkanRT()" class="w-full py-3 rounded-lg btn-amber text-white font-bold text-lg shadow-lg">✅ Tandai RT Ini Siap untuk Absensi</button>
+  </div>
+</section>
+
+<!-- MODALS -->
 <div id="passwordModal" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
     <div class="text-center mb-4">
@@ -423,21 +468,11 @@ let hapusTimer = null;
 let konfirmasiStep = 0;
 let totalBacaCount = 0;
 let editId = null;
+let detailRT = null; // RT yang sedang dilihat kolektor
 
 function normRt(rt) { return String(rt || '').padStart(3, '0'); }
-
-function formatRtInput(input) {
-  let val = input.value.replace(/\D/g, '');
-  if (val.length > 3) val = val.substring(0, 3);
-  input.value = val;
-}
-
-function goToPage(n) {
-  document.querySelectorAll('section[id^="page"]').forEach(function(p) { p.style.display = 'none'; });
-  var target = document.getElementById('page' + n);
-  if (target) { target.style.display = 'block'; target.style.animation = 'pageIn .4s ease-out'; }
-  window.scrollTo(0, 0);
-}
+function formatRtInput(input) { let val = input.value.replace(/\D/g, ''); if (val.length > 3) val = val.substring(0, 3); input.value = val; }
+function goToPage(n) { document.querySelectorAll('section[id^="page"]').forEach(function(p) { p.style.display = 'none'; }); var target = document.getElementById('page' + n); if (target) { target.style.display = 'block'; target.style.animation = 'pageIn .4s ease-out'; } window.scrollTo(0, 0); }
 
 const PASSWORDS = { absensi: '1234', kolektor: '4321' };
 
@@ -449,7 +484,6 @@ function openPasswordModal(role) {
   document.getElementById('passwordModal').classList.remove('hidden');
   setTimeout(function() { document.getElementById('passwordInput').focus(); }, 100);
 }
-
 function closePasswordModal() { document.getElementById('passwordModal').classList.add('hidden'); }
 
 function verifyPassword() {
@@ -508,22 +542,24 @@ async function loadAllData() {
         noRumah: String(k.noRumah || ''),
         almarhum: k.almarhum || [],
         petugas: k.petugas,
-        createdAt: k.createdAt
+        createdAt: k.createdAt,
+        siapAbsensi: k.siapAbsensi === true || String(k.siapAbsensi).toLowerCase() === 'true'
       };
     });
     absensiLog = new Set((r.absensi || []).map(function(id) { return Number(id); }));
     totalBacaCount = absensiLog.size;
     if (currentRole === 'kolektor') {
-      loadStatistik();
+      loadStatistikKolektor();
     } else {
       goToPage(5);
-      renderRTList();
+      renderRTListAbsensi();
     }
   } catch(e) {
     showToast('Error: ' + e.message, 'error');
   }
 }
 
+// ===== KOLEKTOR FUNCTIONS =====
 function initFormKolektor() {
   document.getElementById('almarhumList').innerHTML = '';
   tambahAlmarhum();
@@ -539,11 +575,7 @@ function tambahAlmarhum() {
 }
 
 function handleAlmarhumEnter(event, input) {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    const newInput = tambahAlmarhum();
-    newInput.focus();
-  }
+  if (event.key === 'Enter') { event.preventDefault(); const newInput = tambahAlmarhum(); newInput.focus(); }
 }
 
 function hapusAlmarhum(btn) {
@@ -615,11 +647,7 @@ function handleHapusSemua() {
     btnCounter.classList.remove('hidden');
     btnText.textContent = 'Klik lagi ' + sisa + 'x';
     clearTimeout(hapusTimer);
-    hapusTimer = setTimeout(function() {
-      hapusKlikCount = 0;
-      btnCounter.classList.add('hidden');
-      btnText.textContent = '🗑️ Hapus Semua Data';
-    }, 3000);
+    hapusTimer = setTimeout(function() { hapusKlikCount = 0; btnCounter.classList.add('hidden'); btnText.textContent = '🗑️ Hapus Semua Data'; }, 3000);
     showToast('Klik ' + sisa + 'x lagi untuk mengaktifkan', 'info');
   } else {
     hapusKlikCount = 0;
@@ -634,42 +662,25 @@ function handleHapusSemua() {
 
 function konfirmasiHapusNext() {
   konfirmasiStep = konfirmasiStep + 1;
-  if (konfirmasiStep <= 3) {
-    document.getElementById('konfirmasiStep').textContent = konfirmasiStep;
-  } else {
+  if (konfirmasiStep <= 3) { document.getElementById('konfirmasiStep').textContent = konfirmasiStep; }
+  else {
     document.getElementById('konfirmasiHapusModal').classList.add('hidden');
     apiPost({ action: 'deleteAll' }).then(function(r) {
-      if (r.ok) {
-        showHasilHapus('success', '✅ Berhasil!', 'Semua data keluarga telah dihapus permanen.');
-        totalBacaCount = 0;
-        loadAllData();
-      } else {
-        showHasilHapus('error', '❌ Gagal!', 'Error: ' + (r.error || 'Unknown error'));
-      }
+      if (r.ok) { showHasilHapus('success', '✅ Berhasil!', 'Semua data keluarga telah dihapus permanen.'); totalBacaCount = 0; loadAllData(); }
+      else { showHasilHapus('error', '❌ Gagal!', 'Error: ' + (r.error || 'Unknown error')); }
     }).catch(function(e) { showHasilHapus('error', '❌ Error!', e.message); });
   }
 }
 
-function batalHapus() {
-  document.getElementById('konfirmasiHapusModal').classList.add('hidden');
-  showToast('Penghapusan dibatalkan', 'info');
-}
+function batalHapus() { document.getElementById('konfirmasiHapusModal').classList.add('hidden'); showToast('Penghapusan dibatalkan', 'info'); }
 
 function showHasilHapus(type, title, text) {
   const icon = document.getElementById('hasilHapusIcon');
   const titleEl = document.getElementById('hasilHapusTitle');
   const textEl = document.getElementById('hasilHapusText');
-  if (type === 'success') {
-    icon.className = 'w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-3xl mb-3';
-    icon.textContent = '✅';
-    titleEl.className = 'font-bold text-lg mb-2 text-emerald-700';
-  } else {
-    icon.className = 'w-16 h-16 mx-auto rounded-full bg-red-100 flex items-center justify-center text-3xl mb-3';
-    icon.textContent = '❌';
-    titleEl.className = 'font-bold text-lg mb-2 text-red-700';
-  }
-  titleEl.textContent = title;
-  textEl.textContent = text;
+  if (type === 'success') { icon.className = 'w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-3xl mb-3'; icon.textContent = '✅'; titleEl.className = 'font-bold text-lg mb-2 text-emerald-700'; }
+  else { icon.className = 'w-16 h-16 mx-auto rounded-full bg-red-100 flex items-center justify-center text-3xl mb-3'; icon.textContent = '❌'; titleEl.className = 'font-bold text-lg mb-2 text-red-700'; }
+  titleEl.textContent = title; textEl.textContent = text;
   document.getElementById('hasilHapusModal').classList.remove('hidden');
 }
 
@@ -681,26 +692,17 @@ function searchKeluarga() {
   if (!q) { results.innerHTML = ''; return; }
   const tokens = q.split(/\s+/);
   let filterRt = null, filterNo = null, filterNama = [];
-  tokens.forEach(function(t) {
-    if (/^\d{3}$/.test(t)) filterRt = t;
-    else if (/^\d{1,3}$/.test(t)) filterNo = t;
-    else filterNama.push(t);
-  });
+  tokens.forEach(function(t) { if (/^\d{3}$/.test(t)) filterRt = t; else if (/^\d{1,3}$/.test(t)) filterNo = t; else filterNama.push(t); });
   const filtered = allKeluarga.filter(function(k) {
     let match = true;
     if (filterRt && k.rt !== filterRt) match = false;
     if (filterNo && k.noRumah !== filterNo) match = false;
-    if (filterNama.length > 0) {
-      const namaMatch = filterNama.every(function(n) { return k.nama.toLowerCase().includes(n); });
-      if (!namaMatch) match = false;
-    }
+    if (filterNama.length > 0) { const namaMatch = filterNama.every(function(n) { return k.nama.toLowerCase().includes(n); }); if (!namaMatch) match = false; }
     return match;
   });
   if (filtered.length === 0) { results.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Tidak ditemukan</p>'; return; }
   results.innerHTML = filtered.map(function(k) {
-    const almarhumPreview = k.almarhum.slice(0, 3).map(function(n) {
-      return '<span class="text-xs px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800">' + escapeHtml(n) + '</span>';
-    }).join('');
+    const almarhumPreview = k.almarhum.slice(0, 3).map(function(n) { return '<span class="text-xs px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800">' + escapeHtml(n) + '</span>'; }).join('');
     const moreCount = k.almarhum.length > 3 ? '<span class="text-xs text-slate-500">+' + (k.almarhum.length - 3) + '</span>' : '';
     const noRumahText = k.noRumah ? ' • No ' + k.noRumah : '';
     return '<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer hover:bg-amber-100" onclick="loadKeluargaToForm(' + k.id + ')"><p class="font-semibold text-sm text-slate-900">' + escapeHtml(k.nama) + '</p><p class="text-xs text-emerald-700">RT ' + k.rt + noRumahText + '</p><div class="mt-1 flex flex-wrap gap-1">' + almarhumPreview + moreCount + '</div></div>';
@@ -725,91 +727,148 @@ function loadKeluargaToForm(id) {
   showToast('Data dimuat, boleh edit/tambah almarhum', 'info');
 }
 
-function loadStatistik() {
-  const stats = {};
+function loadStatistikKolektor() {
+  // Tampilkan RT yang BELUM siapAbsensi (perlu divalidasi kolektor)
+  const rtSet = {};
   allKeluarga.forEach(function(k) {
-    if (!stats[k.rt]) stats[k.rt] = { keluarga: 0, almarhum: 0 };
-    stats[k.rt].keluarga++;
-    stats[k.rt].almarhum = stats[k.rt].almarhum + k.almarhum.length;
+    if (!k.siapAbsensi) {
+      if (!rtSet[k.rt]) rtSet[k.rt] = { keluarga: 0, almarhum: 0 };
+      rtSet[k.rt].keluarga++;
+      rtSet[k.rt].almarhum = rtSet[k.rt].almarhum + k.almarhum.length;
+    }
   });
   const container = document.getElementById('statistikRT');
-  const sorted = Object.keys(stats).sort();
+  const sorted = Object.keys(rtSet).sort();
+  if (sorted.length === 0) {
+    container.innerHTML = '<p class="col-span-full text-center text-slate-400 text-sm py-4">Semua RT sudah siap untuk absensi 🎉</p>';
+    return;
+  }
   container.innerHTML = sorted.map(function(rt) {
-    const data = stats[rt];
-    return '<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200"><p class="text-xs text-slate-600">RT ' + rt + '</p><p class="text-lg font-bold text-emerald-900">' + data.keluarga + '</p><p class="text-xs text-slate-500">' + data.almarhum + ' almarhum</p></div>';
+    const data = rtSet[rt];
+    return '<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer hover:bg-amber-100" onclick="bukaDetailRT(\'' + rt + '\')"><p class="text-xs text-slate-600">RT ' + rt + '</p><p class="text-lg font-bold text-emerald-900">' + data.keluarga + '</p><p class="text-xs text-slate-500">' + data.almarhum + ' almarhum</p><p class="text-xs text-amber-700 mt-1 font-semibold">👁️ Klik untuk validasi</p></div>';
   }).join('');
 }
 
-function renderRTList() {
-  const rtSet = {};
-  allKeluarga.forEach(function(k) { rtSet[k.rt] = true; });
-  const rtData = Object.keys(rtSet).sort().map(function(rt) {
-    const count = allKeluarga.filter(function(k) { return k.rt === rt; }).length;
-    const sudah = allKeluarga.filter(function(k) { return k.rt === rt && absensiLog.has(Number(k.id)); }).length;
-    return { rt: rt, count: count, sudah: sudah, sisa: count - sudah };
-  });
-  const belumSelesai = rtData.filter(function(d) { return d.sisa > 0; });
-  const selesaiCount = rtData.length - belumSelesai.length;
-  const container = document.getElementById('rtList');
-  if (rtData.length === 0) {
-    container.innerHTML = '<p class="col-span-full text-center text-slate-400 text-sm py-8">Belum ada data. Hubungi petugas kolektor untuk input data.</p>';
+// ===== DETAIL RT KOLEKTOR (PAGE 10) =====
+function bukaDetailRT(rt) {
+  detailRT = rt;
+  document.getElementById('detailRT').textContent = rt;
+  document.getElementById('kolNama2').value = '';
+  document.getElementById('kolRt2').value = rt;
+  document.getElementById('kolNoRumah2').value = '';
+  document.getElementById('almarhumList2').innerHTML = '';
+  tambahAlmarhum2();
+  renderDaftarKeluargaRT(rt);
+  goToPage(10);
+}
+
+function kembaliKeDaftarRTKolektor() {
+  detailRT = null;
+  loadAllData();
+}
+
+function tambahAlmarhum2() {
+  const div = document.createElement('div');
+  div.className = 'flex items-center gap-2 almarhum-item2';
+  div.innerHTML = '<input type="text" placeholder="Nama Almarhum/Almarhumah" onkeydown="handleAlmarhumEnter2(event, this)" class="almarhum-input2 flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum2(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>';
+  document.getElementById('almarhumList2').appendChild(div);
+  return div.querySelector('input');
+}
+
+function handleAlmarhumEnter2(event, input) {
+  if (event.key === 'Enter') { event.preventDefault(); const newInput = tambahAlmarhum2(); newInput.focus(); }
+}
+
+function hapusAlmarhum2(btn) {
+  const items = document.querySelectorAll('.almarhum-item2');
+  if (items.length <= 1) { showToast('Minimal 1 kolom', 'error'); return; }
+  btn.closest('.almarhum-item2').remove();
+}
+
+function resetFormKolektor2() {
+  document.getElementById('kolNama2').value = '';
+  document.getElementById('kolRt2').value = detailRT;
+  document.getElementById('kolNoRumah2').value = '';
+  document.getElementById('almarhumList2').innerHTML = '';
+  tambahAlmarhum2();
+}
+
+async function simpanKolektor2() {
+  const nama = document.getElementById('kolNama2').value.trim();
+  let rt = document.getElementById('kolRt2').value.trim();
+  const noRumah = document.getElementById('kolNoRumah2').value.trim();
+  const almarhumInputs = document.querySelectorAll('.almarhum-input2');
+  const almarhum = [];
+  almarhumInputs.forEach(function(i) { const v = i.value.trim(); if (v) almarhum.push(v); });
+  rt = normRt(rt);
+  if (!nama || !rt) { showToast('Nama dan RT wajib diisi', 'error'); return; }
+  if (!/^\d{3}$/.test(rt)) { showToast('RT harus 3 digit angka (001-099)', 'error'); return; }
+  if (almarhum.length === 0) { showToast('Minimal 1 almarhum', 'error'); return; }
+  try {
+    const r = await apiPost({ action: 'save', nama: nama, rt: rt, noRumah: noRumah, almarhum: almarhum, petugas: currentUser });
+    if (!r.ok) {
+      if (r.error === 'duplicate') { showToast('⚠️ Data keluarga ini sudah ada di database', 'error'); }
+      else { throw new Error(r.error); }
+      return;
+    }
+    showToast('Data tersimpan ✓');
+    resetFormKolektor2();
+    loadAllData();
+    renderDaftarKeluargaRT(detailRT);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+function renderDaftarKeluargaRT(rt) {
+  const keluargaDiRT = allKeluarga.filter(function(k) { return k.rt === rt; });
+  const container = document.getElementById('daftarKeluargaRT');
+  if (keluargaDiRT.length === 0) {
+    container.innerHTML = '<p class="text-center text-slate-400 text-sm py-4">Belum ada keluarga di RT ini</p>';
     return;
   }
-  if (belumSelesai.length === 0) {
-    container.innerHTML = '<div class="col-span-full text-center py-8">'
-      + '<div class="text-5xl mb-3">🎉</div>'
-      + '<p class="text-base font-bold text-emerald-900">Semua RT sudah selesai dibacakan</p>'
-      + '<p class="text-xs text-slate-500 mt-2 leading-relaxed">' + selesaiCount + ' RT telah dituntaskan.<br>Gunakan kolom pencarian di atas untuk memanggil kembali data yang ingin dibaca ulang.</p>'
-      + '</div>';
-    return;
-  }
-  container.innerHTML = belumSelesai.map(function(d) {
-    const infoText = d.sisa + ' dari ' + d.count + ' keluarga';
-    return '<button onclick="pilihRT(\'' + d.rt + '\')" class="p-4 rounded-xl border-2 transition-all text-left bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer"><p class="text-lg font-bold text-emerald-900">RT ' + d.rt + '</p><p class="text-xs mt-1 text-slate-600">' + infoText + '</p></button>';
+  container.innerHTML = keluargaDiRT.map(function(k) {
+    const almarhumText = k.almarhum.join(', ');
+    const noRumahText = k.noRumah ? ' • No ' + k.noRumah : '';
+    return '<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200"><p class="font-semibold text-sm text-slate-900">' + escapeHtml(k.nama) + '</p><p class="text-xs text-emerald-700">RT ' + k.rt + noRumahText + '</p><p class="text-xs text-slate-600 mt-1">Almarhum: ' + escapeHtml(almarhumText) + '</p></div>';
   }).join('');
 }
 
+async function siapkanRT() {
+  if (!detailRT) return;
+  const keluargaDiRT = allKeluarga.filter(function(k) { return k.rt === detailRT; });
+  if (keluargaDiRT.length === 0) { showToast('Tidak ada keluarga di RT ini', 'error'); return; }
+  if (!confirm('Tandai RT ' + detailRT + ' sebagai siap untuk absensi?\n\nRT ini akan pindah ke halaman Khatmil Qur\'an.')) return;
+  try {
+    const r = await apiPost({ action: 'markSiap', rt: detailRT });
+    if (!r.ok) throw new Error(r.error);
+    showToast('RT ' + detailRT + ' siap untuk absensi ✓');
+    loadAllData();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ===== ABSENSI FUNCTIONS =====
 function searchAbsensi() {
   const q = document.getElementById('absSearchInput').value.toLowerCase().trim();
   const results = document.getElementById('absSearchResults');
   if (!q) { results.innerHTML = ''; return; }
   const tokens = q.split(/\s+/);
   let filterRt = null, filterNo = null, filterNama = [];
-  tokens.forEach(function(t) {
-    if (/^\d{3}$/.test(t)) filterRt = t;
-    else if (/^\d{1,3}$/.test(t)) filterNo = t;
-    else filterNama.push(t);
-  });
+  tokens.forEach(function(t) { if (/^\d{3}$/.test(t)) filterRt = t; else if (/^\d{1,3}$/.test(t)) filterNo = t; else filterNama.push(t); });
   const filtered = allKeluarga.filter(function(k) {
+    if (!k.siapAbsensi) return false; // Hanya tampilkan yang siap
     let match = true;
     if (filterRt && k.rt !== filterRt) match = false;
     if (filterNo && k.noRumah !== filterNo) match = false;
-    if (filterNama.length > 0) {
-      const namaMatch = filterNama.every(function(n) { return k.nama.toLowerCase().includes(n); });
-      if (!namaMatch) match = false;
-    }
+    if (filterNama.length > 0) { const namaMatch = filterNama.every(function(n) { return k.nama.toLowerCase().includes(n); }); if (!namaMatch) match = false; }
     return match;
   });
-  if (filtered.length === 0) {
-    results.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Tidak ditemukan</p>';
-    return;
-  }
+  if (filtered.length === 0) { results.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Tidak ditemukan</p>'; return; }
   results.innerHTML = filtered.map(function(k) {
     const dibaca = absensiLog.has(Number(k.id));
-    const badge = dibaca
-      ? '<span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">✓ Sudah</span>'
-      : '<span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">Belum</span>';
+    const badge = dibaca ? '<span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">✓ Sudah</span>' : '<span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">Belum</span>';
     const btnLabel = dibaca ? '🔄 Baca Ulang' : '📖 Baca';
     const btnClass = dibaca ? 'btn-amber' : 'btn-islamic';
     const noRumahText = k.noRumah ? ' • No ' + k.noRumah : '';
-    return '<div class="p-3 rounded-lg bg-white border border-emerald-200 shadow-sm">'
-      + '<div class="flex items-center justify-between gap-2">'
-      + '<div class="min-w-0"><p class="font-semibold text-sm text-slate-900 truncate">' + escapeHtml(k.nama) + '</p>'
-      + '<p class="text-xs text-emerald-700">RT ' + k.rt + noRumahText + ' · ' + k.almarhum.length + ' almarhum</p></div>'
-      + badge
-      + '</div>'
-      + '<button onclick="bacaUlangKeluarga(' + k.id + ')" class="mt-2 w-full py-2 rounded-lg ' + btnClass + ' text-white text-sm font-medium">' + btnLabel + '</button>'
-      + '</div>';
+    return '<div class="p-3 rounded-lg bg-white border border-emerald-200 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-slate-900 truncate">' + escapeHtml(k.nama) + '</p><p class="text-xs text-emerald-700">RT ' + k.rt + noRumahText + ' · ' + k.almarhum.length + ' almarhum</p></div>' + badge + '</div><button onclick="bacaUlangKeluarga(' + k.id + ')" class="mt-2 w-full py-2 rounded-lg ' + btnClass + ' text-white text-sm font-medium">' + btnLabel + '</button></div>';
   }).join('');
 }
 
@@ -823,23 +882,51 @@ async function bacaUlangKeluarga(id) {
       await apiPost({ action: 'unmarkRead', keluargaId: id, petugas: currentUser });
       absensiLog.delete(Number(id));
       if (totalBacaCount > 0) totalBacaCount = totalBacaCount - 1;
-    } catch(e) {
-      showToast('Gagal reset status: ' + e.message, 'error');
-      return;
-    }
+    } catch(e) { showToast('Gagal reset status: ' + e.message, 'error'); return; }
   }
   document.getElementById('absSearchResults').innerHTML = '';
   document.getElementById('absSearchInput').value = '';
   pilihRT(k.rt);
 }
 
+function renderRTListAbsensi() {
+  // Hanya tampilkan RT yang siapAbsensi = true DAN belum 100% dibaca
+  const rtSet = {};
+  allKeluarga.forEach(function(k) {
+    if (k.siapAbsensi) {
+      if (!rtSet[k.rt]) rtSet[k.rt] = { count: 0, sudah: 0 };
+      rtSet[k.rt].count++;
+      if (absensiLog.has(Number(k.id))) rtSet[k.rt].sudah++;
+    }
+  });
+  const rtData = Object.keys(rtSet).sort().map(function(rt) {
+    const d = rtSet[rt];
+    return { rt: rt, count: d.count, sudah: d.sudah, sisa: d.count - d.sudah };
+  });
+  const belumSelesai = rtData.filter(function(d) { return d.sisa > 0; });
+  const selesaiCount = rtData.length - belumSelesai.length;
+  const container = document.getElementById('rtList');
+  if (rtData.length === 0) {
+    container.innerHTML = '<p class="col-span-full text-center text-slate-400 text-sm py-8">Belum ada RT yang siap. Kolektor perlu menandai RT terlebih dahulu.</p>';
+    return;
+  }
+  if (belumSelesai.length === 0) {
+    container.innerHTML = '<div class="col-span-full text-center py-8"><div class="text-5xl mb-3">🎉</div><p class="text-base font-bold text-emerald-900">Semua RT sudah selesai dibacakan</p><p class="text-xs text-slate-500 mt-2 leading-relaxed">' + selesaiCount + ' RT telah dituntaskan.<br>RT akan kembali ke Kolektor untuk validasi bulan depan.</p></div>';
+    return;
+  }
+  container.innerHTML = belumSelesai.map(function(d) {
+    const infoText = d.sisa + ' dari ' + d.count + ' keluarga';
+    return '<button onclick="pilihRT(\'' + d.rt + '\')" class="p-4 rounded-xl border-2 transition-all text-left bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer"><p class="text-lg font-bold text-emerald-900">RT ' + d.rt + '</p><p class="text-xs mt-1 text-slate-600">' + infoText + '</p></button>';
+  }).join('');
+}
+
 function pilihRT(rt) {
-  const count = allKeluarga.filter(function(k) { return k.rt === rt; }).length;
-  const sudah = allKeluarga.filter(function(k) { return k.rt === rt && absensiLog.has(Number(k.id)); }).length;
+  const count = allKeluarga.filter(function(k) { return k.rt === rt && k.siapAbsensi; }).length;
+  const sudah = allKeluarga.filter(function(k) { return k.rt === rt && k.siapAbsensi && absensiLog.has(Number(k.id)); }).length;
   if (count === 0) { showToast('Tidak ada data untuk RT ini', 'error'); return; }
   if (sudah === count) { showToast('RT ini sudah selesai dibacakan', 'info'); return; }
   currentRT = rt;
-  currentCards = allKeluarga.filter(function(k) { return k.rt === rt && !absensiLog.has(Number(k.id)); });
+  currentCards = allKeluarga.filter(function(k) { return k.rt === rt && k.siapAbsensi && !absensiLog.has(Number(k.id)); });
   currentIndex = 0;
   document.getElementById('currentRT').textContent = rt;
   document.getElementById('totalCount').textContent = currentCards.length;
@@ -853,9 +940,7 @@ function renderCard() {
   document.getElementById('currentIndex').textContent = currentIndex + 1;
   document.getElementById('totalBacaDisplay').textContent = totalBacaCount;
   const almarhumFontSize = card.almarhum.length > 10 ? 'text-lg' : card.almarhum.length > 5 ? 'text-xl' : 'text-2xl';
-  const almarhumHtml = card.almarhum.map(function(nama, i) {
-    return '<div class="text-center"><p class="' + almarhumFontSize + ' font-semibold text-amber-800">' + (i + 1) + '. ' + escapeHtml(nama) + '</p></div>';
-  }).join('');
+  const almarhumHtml = card.almarhum.map(function(nama, i) { return '<div class="text-center"><p class="' + almarhumFontSize + ' font-semibold text-amber-800">' + (i + 1) + '. ' + escapeHtml(nama) + '</p></div>'; }).join('');
   const noRumahText = card.noRumah ? '<p class="text-lg text-slate-600 mt-2">No. Rumah ' + escapeHtml(card.noRumah) + '</p>' : '';
   document.getElementById('cardContainer').innerHTML = '<div class="bg-white rounded-2xl p-8 shadow-lg border-2 border-emerald-200"><div class="text-center mb-6"><p class="text-sm text-slate-500 mb-1">Keluarga</p><h2 class="text-3xl md:text-4xl font-bold text-emerald-900">' + escapeHtml(card.nama) + '</h2>' + noRumahText + '</div><div class="border-t-2 border-amber-200 pt-6"><p class="text-center text-sm text-slate-500 mb-4">Almarhum/Almarhumah yang didoakan:</p><div class="space-y-2">' + almarhumHtml + '</div></div></div>';
   const btnContainer = document.getElementById('nextButtonContainer');
@@ -867,12 +952,16 @@ function renderCard() {
 }
 
 async function nextCard() {
+  const btn = document.getElementById('nextButtonContainer').querySelector('button');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = 'Menyimpan... ⏳'; }
   const prevCard = currentCards[currentIndex];
   try {
     await apiPost({ action: 'markRead', keluargaId: prevCard.id, petugas: currentUser });
     absensiLog.add(Number(prevCard.id));
   } catch(e) {
-    showToast('Gagal menyimpan status baca: ' + e.message, 'error');
+    showToast('Gagal menyimpan: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.textContent = 'Selanjutnya →'; }
+    return;
   }
   totalBacaCount = totalBacaCount + 1;
   currentIndex = currentIndex + 1;
@@ -885,14 +974,22 @@ async function nextCard() {
 }
 
 async function selesaiRT() {
+  const btn = document.getElementById('nextButtonContainer').querySelector('button');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = 'Menyimpan... ⏳'; }
   const lastCard = currentCards[currentIndex];
   try {
     await apiPost({ action: 'markRead', keluargaId: lastCard.id, petugas: currentUser });
     absensiLog.add(Number(lastCard.id));
   } catch(e) {
-    showToast('Gagal menyimpan status baca: ' + e.message, 'error');
+    showToast('Gagal menyimpan: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.textContent = 'Selesai & Lanjutkan →'; }
+    return;
   }
   totalBacaCount = totalBacaCount + 1;
+  // Reset siapAbsensi untuk RT ini agar kembali ke Kolektor
+  try {
+    await apiPost({ action: 'resetSiap', rt: currentRT });
+  } catch(e) { /* lanjut saja */ }
   if (totalBacaCount > 0 && totalBacaCount % 10 === 0) {
     document.getElementById('fatihahInfo').textContent = totalBacaCount + ' keluarga';
     goToPage(7);
@@ -902,57 +999,33 @@ async function selesaiRT() {
   goToPage(9);
 }
 
-function kembaliKePilihRT() { goToPage(5); renderRTList(); }
+function kembaliKePilihRT() { goToPage(5); renderRTListAbsensi(); }
 function lanjutSetelahFatihah() { goToPage(6); renderCard(); }
 
 function pilihRTSelanjutnya() {
-  const rtSet = {};
-  allKeluarga.forEach(function(k) { rtSet[k.rt] = true; });
-  const adaBelumSelesai = Object.keys(rtSet).some(function(rt) {
-    const count = allKeluarga.filter(function(k) { return k.rt === rt; }).length;
-    const sudah = allKeluarga.filter(function(k) { return k.rt === rt && absensiLog.has(Number(k.id)); }).length;
-    return sudah < count;
-  });
   goToPage(5);
-  renderRTList();
-  if (adaBelumSelesai) {
-    showToast('Silakan pilih RT berikutnya', 'info');
-  } else {
-    showToast('🎉 Semua RT sudah selesai dibacakan', 'success');
-  }
+  renderRTListAbsensi();
+  showToast('Silakan pilih RT berikutnya', 'info');
 }
 
 async function confirmResetBacaan() {
   if (!confirm('🔄 Reset semua status bacaan?\n\nIni akan mengulang semua RT dari awal (data keluarga TIDAK dihapus).')) return;
   try {
     const r = await apiPost({ action: 'reset' });
-    if (r.ok) {
-      absensiLog.clear();
-      totalBacaCount = 0;
-      showToast('Status bacaan direset ✓');
-      await loadAllData();
-    } else { throw new Error(r.error); }
+    if (r.ok) { absensiLog.clear(); totalBacaCount = 0; showToast('Status bacaan direset ✓'); await loadAllData(); }
+    else { throw new Error(r.error); }
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
 }
 
 function confirmReset() {
   if (!confirm('Reset semua status absensi untuk bulan depan?')) return;
   apiPost({ action: 'reset' }).then(function(r) {
-    if (r.ok) {
-      absensiLog.clear();
-      totalBacaCount = 0;
-      showToast('Reset berhasil ✓');
-      goToPage(2);
-    } else { throw new Error(r.error); }
+    if (r.ok) { absensiLog.clear(); totalBacaCount = 0; showToast('Reset berhasil ✓'); goToPage(2); }
+    else { throw new Error(r.error); }
   }).catch(function(e) { showToast('Error: ' + e.message, 'error'); });
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, function(c) {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return map[c];
-  });
-}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }; return map[c]; }); }
 
 function showToast(msg, type) {
   type = type || 'success';
