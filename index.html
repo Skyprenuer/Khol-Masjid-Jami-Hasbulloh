@@ -525,7 +525,7 @@ function handleLogin() {
   }
 }
 
-function logoutKolektor() { currentUser = null; currentRole = null; goToPage(2); showToast('Berhasil keluar', 'info'); }
+function logoutKolektor() { currentUser = null; currentRole = null; detailRT = null; goToPage(2); showToast('Berhasil keluar', 'info'); }
 function logoutAbsensi() { currentUser = null; currentRole = null; goToPage(2); showToast('Berhasil keluar', 'info'); }
 
 async function apiGet(action, params) {
@@ -622,6 +622,7 @@ function setEditMode(id, nama) {
 }
 
 async function simpanKolektor() {
+  const btn = document.getElementById('btnSimpan');
   const nama = document.getElementById('kolNama').value.trim();
   let rt = document.getElementById('kolRt').value.trim();
   const noRumah = document.getElementById('kolNoRumah').value.trim();
@@ -632,6 +633,7 @@ async function simpanKolektor() {
   if (!nama || !rt) { showToast('Nama dan RT wajib diisi', 'error'); return; }
   if (!/^\d{3}$/.test(rt)) { showToast('RT harus 3 digit angka (001-099)', 'error'); return; }
   if (almarhum.length === 0) { showToast('Minimal 1 almarhum', 'error'); return; }
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = 'Menyimpan... ⏳'; }
   try {
     let r;
     if (editId) {
@@ -642,12 +644,16 @@ async function simpanKolektor() {
     if (!r.ok) {
       if (r.error === 'duplicate') { showToast('⚠️ Data keluarga ini sudah ada di database', 'error'); }
       else { throw new Error(r.error); }
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.innerHTML = editId ? '💾 Update Data' : '💾 Simpan'; }
       return;
     }
     showToast(editId ? 'Data berhasil diupdate ✓' : 'Data tersimpan ✓');
     resetFormKolektor();
     loadAllData();
-  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.innerHTML = editId ? '💾 Update Data' : '💾 Simpan'; }
+  }
 }
 
 function handleHapusSemua() {
@@ -829,6 +835,7 @@ function resetFormKolektor2() {
 }
 
 async function simpanKolektor2() {
+  const btn = document.getElementById('btnSimpan2');
   const nama = document.getElementById('kolNama2').value.trim();
   let rt = document.getElementById('kolRt2').value.trim();
   const noRumah = document.getElementById('kolNoRumah2').value.trim();
@@ -839,6 +846,7 @@ async function simpanKolektor2() {
   if (!nama || !rt) { showToast('Nama dan RT wajib diisi', 'error'); return; }
   if (!/^\d{3}$/.test(rt)) { showToast('RT harus 3 digit angka (001-099)', 'error'); return; }
   if (almarhum.length === 0) { showToast('Minimal 1 almarhum', 'error'); return; }
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.55'; btn.textContent = 'Menyimpan... ⏳'; }
   try {
     let r;
     if (editId2) {
@@ -849,6 +857,7 @@ async function simpanKolektor2() {
     if (!r.ok) {
       if (r.error === 'duplicate') { showToast('⚠️ Data keluarga ini sudah ada di database', 'error'); }
       else { throw new Error(r.error); }
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.innerHTML = editId2 ? '💾 Update Data' : '💾 Simpan'; }
       return;
     }
     showToast(editId2 ? 'Data berhasil diupdate ✓' : 'Data tersimpan ✓');
@@ -856,7 +865,10 @@ async function simpanKolektor2() {
     cancelEdit2();
     await loadAllData();
     if (detailRT) renderDaftarKeluargaRT(detailRT);
-  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.innerHTML = editId2 ? '💾 Update Data' : '💾 Simpan'; }
+  }
 }
 
 function renderDaftarKeluargaRT(rt) {
@@ -923,8 +935,13 @@ async function siapkanRT() {
   try {
     const r = await apiPost({ action: 'markSiap', rt: detailRT });
     if (!r.ok) throw new Error(r.error);
+    // Update lokal saja — TANPA re-fetch ke server (hemat 1 round-trip)
+    allKeluarga.forEach(function(k) { if (k.rt === detailRT) k.siapAbsensi = true; });
     showToast('RT ' + detailRT + ' siap untuk absensi ✓');
-    kembaliKeDaftarRTKolektor();
+    detailRT = null;
+    editId2 = null;
+    goToPage(4);
+    loadStatistikKolektor();
   } catch(e) {
     showToast('Error: ' + e.message, 'error');
     if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.textContent = '✅ Tandai RT Ini Siap untuk Absensi'; }
