@@ -294,7 +294,7 @@
         <input id="rtSearchInput" type="text" placeholder="🔍 Cari nama keluarga / almarhum / no rumah..." oninput="searchKeluargaRT()" class="w-full input-islamic px-3 py-2 rounded-lg text-sm"/>
         <p id="rtSearchInfo" class="text-xs text-slate-500 mt-1 hidden"></p>
       </div>
-      <p class="text-xs text-slate-500 mb-2">✏️ Klik kartu keluarga untuk edit (kartu akan pindah ke form di atas)</p>
+      <p class="text-xs text-slate-500 mb-2">✏️ Klik kartu keluarga untuk edit (setelah Update Data, kartu akan langsung pindah ke dashboard absensi)</p>
       <div id="daftarKeluargaRT" class="space-y-2 max-h-96 overflow-y-auto scrollbar"></div>
     </div>
     <button onclick="siapkanRT()" class="w-full py-3 rounded-lg btn-amber text-white font-bold text-lg shadow-lg">✅ Tandai RT Ini Siap untuk Absensi</button>
@@ -457,6 +457,7 @@ function hapusAlmarhum2(btn){ const items=document.querySelectorAll('.almarhum-i
 function resetFormKolektor2(){ document.getElementById('kolNama2').value=''; document.getElementById('kolRt2').value=detailRT||''; document.getElementById('kolNoRumah2').value=''; document.getElementById('almarhumList2').innerHTML=''; tambahAlmarhum2(); }
 function searchKeluargaRT(){ if(detailRT) renderDaftarKeluargaRT(detailRT); }
 
+// ✅ DIPERBARUI: Setelah Update Data → keluarga LANGSUNG siapAbsensi=true → hilang dari daftar → langsung ke absensi
 async function simpanKolektor2() {
   const btn = document.getElementById('btnSimpan2');
   const nama = document.getElementById('kolNama2').value.trim(); let rt = normRt(document.getElementById('kolRt2').value.trim()); const noRumah = document.getElementById('kolNoRumah2').value.trim();
@@ -470,15 +471,23 @@ async function simpanKolektor2() {
     if (btn) { btn.disabled=false; btn.style.opacity='1'; btn.innerHTML = editId2?'💾 Update Data':'💾 Simpan'; }
     if (!r.ok) { if (r.error==='duplicate') showToast('⚠️ Data keluarga ini sudah ada', 'error'); else throw new Error(r.error); return; }
     showToast(editId2?'Data berhasil diupdate ✓':'Data tersimpan ✓');
+    
+    // ✅ LANGSUNG tandai keluarga ini sebagai siapAbsensi=true
+    if (editId2) {
+      const k = allKeluarga.find(function(x){return Number(x.id)===Number(editId2);});
+      if (k) k.siapAbsensi = true;
+    }
+    
     resetFormKolektor2(); cancelEdit2();
-    loadAllData().then(function(){ if(detailRT) renderDaftarKeluargaRT(detailRT); }).catch(function(){});
+    // ✅ Render ulang daftar (keluarga yang di-update akan hilang)
+    if(detailRT) renderDaftarKeluargaRT(detailRT);
   } catch(e) {
     if (btn) { btn.disabled=false; btn.style.opacity='1'; btn.innerHTML = editId2?'💾 Update Data':'💾 Simpan'; }
     showToast('Error: '+e.message, 'error');
   }
 }
 
-// ✅ DIPERBARUI: kartu yang sedang diedit HILANG dari daftar (sudah naik ke form atas)
+// ✅ DIPERBARUI: Hanya tampilkan keluarga yang BELUM siapAbsensi
 function renderDaftarKeluargaRT(rt) {
   const container=document.getElementById('daftarKeluargaRT');
   const infoEl=document.getElementById('rtSearchInfo');
@@ -486,28 +495,38 @@ function renderDaftarKeluargaRT(rt) {
   const q=searchEl?searchEl.value.toLowerCase().trim():'';
   const all = allKeluarga.filter(function(k){return k.rt===rt;});
   const totalRT = all.length;
-  let list = all.slice();
+  const sudahSiap = all.filter(function(k){return k.siapAbsensi;}).length;
+  const belumSiap = totalRT - sudahSiap;
+  
+  // ✅ Hanya tampilkan yang BELUM siapAbsensi
+  let list = all.filter(function(k){return !k.siapAbsensi;});
   if(q){ list=list.filter(function(k){ return k.nama.toLowerCase().includes(q)||k.noRumah.toLowerCase().includes(q)||k.almarhum.some(function(a){return a.toLowerCase().includes(q);}); }); }
+  
   let editingName = '';
   if (editId2) {
     const ek = all.find(function(x){return Number(x.id)===Number(editId2);});
     if (ek) { editingName = ek.nama; list = list.filter(function(k){ return Number(k.id)!==Number(editId2); }); }
   }
+  
   if(infoEl){
-    if(q){ infoEl.classList.remove('hidden'); infoEl.innerHTML='Menampilkan <b>'+list.length+'</b> dari '+totalRT+' keluarga · filter: "'+escapeHtml(q)+'"'; }
-    else if(editId2){ infoEl.classList.remove('hidden'); infoEl.innerHTML='<b>1</b> keluarga sedang diedit di atas'; }
+    if(q){ infoEl.classList.remove('hidden'); infoEl.innerHTML='Menampilkan <b>'+list.length+'</b> dari '+belumSiap+' keluarga yang belum siap · filter: "'+escapeHtml(q)+'"'; }
+    else if(editId2){ infoEl.classList.remove('hidden'); infoEl.innerHTML='<b>1</b> keluarga sedang diedit di atas · <b>'+sudahSiap+'</b> sudah siap absensi'; }
+    else if(sudahSiap > 0){ infoEl.classList.remove('hidden'); infoEl.innerHTML='<b>'+sudahSiap+'</b> keluarga sudah siap absensi · <b>'+belumSiap+'</b> belum divalidasi'; }
     else { infoEl.classList.add('hidden'); }
   }
+  
   let editHint = '';
   if (editId2 && editingName) {
-    editHint = '<div class="p-3 rounded-lg bg-amber-100 border-2 border-amber-300 mb-2"><div class="flex items-center gap-2"><span class="text-2xl">✏️</span><div><p class="text-sm font-bold text-amber-900">'+escapeHtml(editingName)+' sedang diedit di atas</p><p class="text-xs text-amber-800 mt-0.5">Klik <b>Update Data</b> untuk simpan, atau <b>Batal Edit</b> untuk membatalkan</p></div></div></div>';
+    editHint = '<div class="p-3 rounded-lg bg-amber-100 border-2 border-amber-300 mb-2"><div class="flex items-center gap-2"><span class="text-2xl">✏️</span><div><p class="text-sm font-bold text-amber-900">'+escapeHtml(editingName)+' sedang diedit di atas</p><p class="text-xs text-amber-800 mt-0.5">Klik <b>Update Data</b> untuk simpan & langsung pindah ke absensi</p></div></div></div>';
   }
+  
   if(list.length===0){
-    container.innerHTML = editHint + (q ? '<p class="text-center text-slate-400 text-sm py-4">Tidak ada yang cocok dengan "'+escapeHtml(q)+'"</p>' : (editId2 ? '<p class="text-center text-slate-400 text-sm py-4">Keluarga ini sedang diedit di atas ↑</p>' : '<p class="text-center text-slate-400 text-sm py-4">Belum ada keluarga di RT ini</p>'));
+    container.innerHTML = editHint + (q ? '<p class="text-center text-slate-400 text-sm py-4">Tidak ada yang cocok dengan "'+escapeHtml(q)+'"</p>' : (editId2 ? '<p class="text-center text-slate-400 text-sm py-4">Keluarga ini sedang diedit di atas ↑</p>' : '<p class="text-center text-emerald-600 text-sm py-4 font-semibold">✅ Semua keluarga di RT ini sudah siap absensi!</p>'));
     return;
   }
   container.innerHTML = editHint + list.map(function(k){ const alm=k.almarhum.join(', '); const no=k.noRumah?' • No '+k.noRumah:''; return '<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition-all" onclick="loadKeluargaToForm2('+k.id+')"><div class="flex items-start justify-between gap-2"><div class="flex-1 min-w-0"><p class="font-semibold text-sm text-slate-900">'+escapeHtml(k.nama)+'</p><p class="text-xs text-emerald-700">RT '+k.rt+no+'</p><p class="text-xs text-slate-600 mt-1">Almarhum: '+escapeHtml(alm)+'</p></div><button onclick="event.stopPropagation(); hapusKeluarga('+k.id+', \''+escapeHtml(k.nama).replace(/'/g,"\\'")+'\')" class="text-xs px-2 py-1 rounded bg-red-100 text-red-700 hover:bg-red-200 flex-shrink-0">🗑</button></div><p class="text-xs text-emerald-800 mt-2 font-semibold">✏️ Klik untuk edit</p></div>'; }).join('');
 }
+
 function loadKeluargaToForm2(id) { const k=allKeluarga.find(function(x){return Number(x.id)===Number(id);}); if(!k) return; document.getElementById('kolNama2').value=k.nama; document.getElementById('kolRt2').value=k.rt; document.getElementById('kolNoRumah2').value=k.noRumah; document.getElementById('almarhumList2').innerHTML=''; k.almarhum.forEach(function(nama){ const div=document.createElement('div'); div.className='flex items-center gap-2 almarhum-item2'; div.innerHTML='<input type="text" value="'+escapeHtml(nama)+'" onkeydown="handleAlmarhumEnter2(event, this)" class="almarhum-input2 flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum2(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>'; document.getElementById('almarhumList2').appendChild(div); }); if(k.almarhum.length===0) tambahAlmarhum2(); setEditMode2(k.id,k.nama); if(detailRT) renderDaftarKeluargaRT(detailRT); document.getElementById('kolNama2').scrollIntoView({behavior:'smooth',block:'center'}); showToast('Data dimuat — edit/tambah almarhum, lalu klik Simpan','info'); }
 async function hapusKeluarga(id,nama){ if(!confirm('Hapus keluarga "'+nama+'" secara permanen?')) return; try{ const r=await apiPost({action:'deleteKeluarga',id:id}); if(!r.ok) throw new Error(r.error); showToast('Keluarga dihapus ✓'); loadAllData().then(function(){ if(detailRT) renderDaftarKeluargaRT(detailRT); }).catch(function(){}); }catch(e){ showToast('Error: '+e.message,'error'); } }
 
