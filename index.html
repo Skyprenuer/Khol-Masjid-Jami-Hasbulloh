@@ -160,7 +160,6 @@
         <button id="btnSimpan" onclick="simpanKolektor()" class="flex-1 py-2.5 rounded-lg btn-islamic text-white text-sm font-medium">💾 Simpan</button>
       </div>
     </div>
-    
     <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200 mb-4">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-semibold text-emerald-900 text-sm">📊 RT Perlu Divalidasi</h3>
@@ -171,7 +170,6 @@
       </div>
       <div id="statistikRT" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
     </div>
-    
     <div class="bg-white rounded-2xl p-4 shadow-md border border-blue-200 mb-4">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-semibold text-blue-900 text-sm">📤 RT Sedang di Absensi</h3>
@@ -396,19 +394,15 @@ function normRt(rt) { return String(rt || '').padStart(3, '0'); }
 function formatRtInput(input) { let val = input.value.replace(/\D/g, ''); if (val.length > 3) val = val.substring(0, 3); input.value = val; }
 function goToPage(n) { document.querySelectorAll('section[id^="page"]').forEach(function(p) { p.style.display = 'none'; }); var t = document.getElementById('page' + n); if (t) { t.style.display = 'block'; t.style.animation = 'pageIn .4s ease-out'; } window.scrollTo(0, 0); }
 
-// ✅ BARU: enterRole - langsung masuk tanpa PIN kalau session aktif
 async function enterRole(role) {
   const session = loadSession();
-  
   if (session && session.role === role && session.nama) {
-    // Session aktif & role cocok → langsung masuk tanpa PIN
     currentRole = role;
     currentUser = session.nama;
     showLoading('Memuat data... ⏳');
     try {
       await loadAllData(false);
       hideLoading();
-      // ✅ Pindah ke halaman sesuai role
       if (role === 'kolektor') goToPage(4);
       else goToPage(5);
     } catch(e) {
@@ -416,7 +410,6 @@ async function enterRole(role) {
       showToast('Gagal memuat data: ' + e.message, 'error');
     }
   } else {
-    // Session tidak ada atau role berbeda → minta PIN
     openPasswordModal(role);
   }
 }
@@ -704,7 +697,34 @@ function renderCard() {
   else { bc.innerHTML='<button onclick="nextCard()" class="w-full py-3 rounded-lg btn-islamic text-white font-medium cursor-pointer">Selanjutnya →</button>'; }
 }
 async function nextCard() { const btn=document.getElementById('nextButtonContainer').querySelector('button'); if(btn){ btn.disabled=true; btn.style.opacity='0.55'; btn.textContent='Menyimpan... ⏳'; } const prev=currentCards[currentIndex]; try{ await apiPost({action:'markRead',keluargaId:prev.id,petugas:currentUser}); absensiLog.add(Number(prev.id)); }catch(e){ if(btn){ btn.disabled=false; btn.style.opacity='1'; btn.textContent='Selanjutnya →'; } showToast('Gagal menyimpan: '+e.message,'error'); return; } totalBacaCount++; currentIndex++; cardChecks=null; if(totalBacaCount>0&&totalBacaCount%10===0){ document.getElementById('fatihahInfo').textContent=totalBacaCount+' keluarga'; goToPage(7); return; } renderCard(); }
-async function selesaiRT() { const btn=document.getElementById('nextButtonContainer').querySelector('button'); if(btn){ btn.disabled=true; btn.style.opacity='0.55'; btn.textContent='Menyimpan... ⏳'; } const last=currentCards[currentIndex]; try{ await apiPost({action:'markRead',keluargaId:last.id,petugas:currentUser}); absensiLog.add(Number(last.id)); }catch(e){ if(btn){ btn.disabled=false; btn.style.opacity='1'; btn.textContent='Selesai & Lanjutkan →'; } showToast('Gagal menyimpan: '+e.message,'error'); return; } totalBacaCount++; cardChecks=null; try{ await apiPost({action:'resetSiap',rt:currentRT}); allKeluarga.forEach(function(k){ if(k.rt===currentRT) k.siapAbsensi=false; }); }catch(e){} if(btn){ btn.disabled=false; btn.style.opacity='1'; } if(totalBacaCount>0&&totalBacaCount%10===0){ document.getElementById('fatihahInfo').textContent=totalBacaCount+' keluarga'; goToPage(7); return; } document.getElementById('selesaiRT').textContent=currentRT; goToPage(9); }
+
+// ✅ DIPERBAIKI: resetSiap dengan RETRY + feedback (tidak ditelan diam-diam lagi)
+async function selesaiRT() {
+  const btn=document.getElementById('nextButtonContainer').querySelector('button');
+  if(btn){ btn.disabled=true; btn.style.opacity='0.55'; btn.textContent='Menyimpan... ⏳'; }
+  const last=currentCards[currentIndex];
+  try{
+    await apiPost({action:'markRead',keluargaId:last.id,petugas:currentUser});
+    absensiLog.add(Number(last.id));
+  }catch(e){
+    if(btn){ btn.disabled=false; btn.style.opacity='1'; btn.textContent='Selesai & Lanjutkan →'; }
+    showToast('Gagal menyimpan: '+e.message,'error'); return;
+  }
+  totalBacaCount++; cardChecks=null;
+  let siapOk = false;
+  for(let attempt=0; attempt<2 && !siapOk; attempt++){
+    try{
+      await apiPost({action:'resetSiap', rt:currentRT});
+      allKeluarga.forEach(function(k){ if(k.rt===currentRT) k.siapAbsensi=false; });
+      siapOk = true;
+    }catch(e){ if(attempt===0) await new Promise(r=>setTimeout(r,800)); }
+  }
+  if(!siapOk) showToast('RT '+currentRT+' selesai dibaca, tapi gagal balik ke Kolektor. Tekan "↺ Kembalikan" di panel Kolektor.', 'error');
+  if(btn){ btn.disabled=false; btn.style.opacity='1'; }
+  if(totalBacaCount>0&&totalBacaCount%10===0){ document.getElementById('fatihahInfo').textContent=totalBacaCount+' keluarga'; goToPage(7); return; }
+  document.getElementById('selesaiRT').textContent=currentRT; goToPage(9);
+}
+
 function kembaliKePilihRT(){ goToPage(5); renderRTListAbsensi(); }
 function lanjutSetelahFatihah(){ goToPage(6); renderCard(); }
 function pilihRTSelanjutnya(){ goToPage(5); renderRTListAbsensi(); showToast('Silakan pilih RT berikutnya','info'); }
@@ -713,14 +733,12 @@ function confirmReset(){ if(!confirm('Reset semua status absensi untuk bulan dep
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ const m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}; return m[c]; }); }
 function showToast(msg,type){ type=type||'success'; const t=document.getElementById('toast'); t.textContent=msg; t.className='fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium'; if(type==='success')t.style.background='#059669'; else if(type==='error')t.style.background='#dc2626'; else t.style.background='#334155'; t.classList.remove('hidden'); setTimeout(function(){ t.classList.add('hidden'); },2500); }
 
-// ✅ DIPERBAIKI: initRestore TIDAK auto-login, hanya restore session ke page 2
 function initRestore() {
   const s = loadSession();
   if (s && s.role && s.nama) {
     currentRole = s.role;
     currentUser = s.nama;
   }
-  // SELALU ke page 2 (Menu Utama) saat refresh
   goToPage(2);
 }
 initRestore();
