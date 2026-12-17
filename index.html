@@ -353,7 +353,7 @@
   </div>
 </section>
 
-<!-- PAGE 10: DETAIL RT KOLEKTOR -->
+<!-- PAGE 10: DETAIL RT KOLEKTOR (dengan SEARCH ✅ BARU) -->
 <section id="page10" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
@@ -407,6 +407,11 @@
     </div>
     <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-200 mb-4">
       <h3 class="font-semibold text-emerald-900 text-sm mb-3">👥 Daftar Keluarga di RT Ini</h3>
+      <!-- ✅ BARU: Kotak search dalam RT -->
+      <div class="mb-3">
+        <input id="rtSearchInput" type="text" placeholder="🔍 Cari nama keluarga / almarhum / no rumah..." oninput="searchKeluargaRT()" class="w-full input-islamic px-3 py-2 rounded-lg text-sm"/>
+        <p id="rtSearchInfo" class="text-xs text-slate-500 mt-1 hidden"></p>
+      </div>
       <p class="text-xs text-slate-500 mb-2">✏️ Klik kartu keluarga untuk edit</p>
       <div id="daftarKeluargaRT" class="space-y-2 max-h-96 overflow-y-auto scrollbar"></div>
     </div>
@@ -781,6 +786,8 @@ function bukaDetailRT(rt) {
   document.getElementById('editBanner2').classList.add('hidden');
   document.getElementById('formTitle2').textContent = 'Input Data Baru';
   document.getElementById('btnSimpan2').innerHTML = '💾 Simpan';
+  // ✅ BARU: reset search saat buka RT baru
+  if (document.getElementById('rtSearchInput')) document.getElementById('rtSearchInput').value = '';
   renderDaftarKeluargaRT(rt);
   goToPage(10);
 }
@@ -871,13 +878,45 @@ async function simpanKolektor2() {
   }
 }
 
+// ✅ BARU: Fungsi search dalam RT
+function searchKeluargaRT() {
+  if (detailRT) renderDaftarKeluargaRT(detailRT);
+}
+
+// ✅ DIPERBARUI: renderDaftarKeluargaRT dengan filter search
 function renderDaftarKeluargaRT(rt) {
-  const keluargaDiRT = allKeluarga.filter(function(k) { return k.rt === rt; });
+  let keluargaDiRT = allKeluarga.filter(function(k) { return k.rt === rt; });
+  const totalRT = keluargaDiRT.length;
   const container = document.getElementById('daftarKeluargaRT');
+  const infoEl = document.getElementById('rtSearchInfo');
+  const searchEl = document.getElementById('rtSearchInput');
+  const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
+
+  if (q) {
+    keluargaDiRT = keluargaDiRT.filter(function(k) {
+      const namaMatch = k.nama.toLowerCase().includes(q);
+      const noMatch = k.noRumah.toLowerCase().includes(q);
+      const almMatch = k.almarhum.some(function(a) { return a.toLowerCase().includes(q); });
+      return namaMatch || noMatch || almMatch;
+    });
+  }
+
+  if (infoEl) {
+    if (q) {
+      infoEl.classList.remove('hidden');
+      infoEl.innerHTML = 'Menampilkan <b>' + keluargaDiRT.length + '</b> dari ' + totalRT + ' keluarga · filter: "' + escapeHtml(q) + '"';
+    } else {
+      infoEl.classList.add('hidden');
+    }
+  }
+
   if (keluargaDiRT.length === 0) {
-    container.innerHTML = '<p class="text-center text-slate-400 text-sm py-4">Belum ada keluarga di RT ini</p>';
+    container.innerHTML = q
+      ? '<p class="text-center text-slate-400 text-sm py-4">Tidak ada yang cocok dengan "' + escapeHtml(q) + '"</p>'
+      : '<p class="text-center text-slate-400 text-sm py-4">Belum ada keluarga di RT ini</p>';
     return;
   }
+
   container.innerHTML = keluargaDiRT.map(function(k) {
     const almarhumText = k.almarhum.join(', ');
     const noRumahText = k.noRumah ? ' • No ' + k.noRumah : '';
@@ -935,7 +974,6 @@ async function siapkanRT() {
   try {
     const r = await apiPost({ action: 'markSiap', rt: detailRT });
     if (!r.ok) throw new Error(r.error);
-    // Update lokal saja — TANPA re-fetch ke server (hemat 1 round-trip)
     allKeluarga.forEach(function(k) { if (k.rt === detailRT) k.siapAbsensi = true; });
     showToast('RT ' + detailRT + ' siap untuk absensi ✓');
     detailRT = null;
@@ -1088,7 +1126,6 @@ async function selesaiRT() {
     return;
   }
   totalBacaCount = totalBacaCount + 1;
-  // RT selesai → reset siapAbsensi agar kembali ke Kolektor
   try {
     await apiPost({ action: 'resetSiap', rt: currentRT });
     allKeluarga.forEach(function(k) { if (k.rt === currentRT) k.siapAbsensi = false; });
