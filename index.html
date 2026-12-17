@@ -44,6 +44,16 @@
   .chk-box { width:44px; height:44px; border-radius:12px; border:2px solid #cbd5e1; background:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:transparent; transition:all .15s; cursor:pointer; flex-shrink:0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .chk-box:active { transform:scale(.9); }
   .chk-box.on { background:#059669; border-color:#059669; color:#fff; }
+  /* ✅ Ikon tempat sampah yang lebih besar dan jelas */
+  .btn-hapus-kartu {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: #fee2e2; border: 1.5px solid #fecaca;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .15s; flex-shrink: 0;
+  }
+  .btn-hapus-kartu:hover { background: #fecaca; transform: scale(1.05); }
+  .btn-hapus-kartu:active { transform: scale(.95); }
+  .btn-hapus-kartu svg { width: 20px; height: 20px; }
 </style>
 </head>
 <body class="bg-gradient-to-br from-emerald-50 via-amber-50 to-emerald-100 min-h-screen pattern-bg">
@@ -167,7 +177,7 @@
 <section id="page5" style="display:none" class="min-h-screen px-4 py-6">
   <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-5">
-      <button onclick="goToPage(2)" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+      <button onclick="kembaliKeMenuDariAbsensi()" class="p-2 rounded-lg hover:bg-white/60 text-emerald-800 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
       <div class="w-10"></div>
     </div>
     <div class="text-center mb-6">
@@ -385,6 +395,9 @@ function handleLogin() { const nama = document.getElementById('petugasNama').val
 function logoutKolektor() { currentUser = null; currentRole = null; detailRT = null; clearSession(); goToPage(2); showToast('Berhasil keluar', 'info'); }
 function logoutAbsensi() { currentUser = null; currentRole = null; clearSession(); goToPage(2); showToast('Berhasil keluar', 'info'); }
 
+// ✅ BARU: Tombol back di halaman absensi → kembali ke menu (session tetap aktif)
+function kembaliKeMenuDariAbsensi() { goToPage(2); }
+
 async function refreshData() { showLoading('Menyinkronkan data... ⏳'); try { await loadAllData(); hideLoading(); showToast('Data diperbarui ✓', 'success'); } catch(e) { hideLoading(); showToast('Gagal: ' + e.message, 'error'); } }
 
 async function loadAllData() {
@@ -457,7 +470,6 @@ function hapusAlmarhum2(btn){ const items=document.querySelectorAll('.almarhum-i
 function resetFormKolektor2(){ document.getElementById('kolNama2').value=''; document.getElementById('kolRt2').value=detailRT||''; document.getElementById('kolNoRumah2').value=''; document.getElementById('almarhumList2').innerHTML=''; tambahAlmarhum2(); }
 function searchKeluargaRT(){ if(detailRT) renderDaftarKeluargaRT(detailRT); }
 
-// ✅ DIPERBARUI: Setelah Update Data → keluarga LANGSUNG siapAbsensi=true → hilang dari daftar → langsung ke absensi
 async function simpanKolektor2() {
   const btn = document.getElementById('btnSimpan2');
   const nama = document.getElementById('kolNama2').value.trim(); let rt = normRt(document.getElementById('kolRt2').value.trim()); const noRumah = document.getElementById('kolNoRumah2').value.trim();
@@ -471,15 +483,11 @@ async function simpanKolektor2() {
     if (btn) { btn.disabled=false; btn.style.opacity='1'; btn.innerHTML = editId2?'💾 Update Data':'💾 Simpan'; }
     if (!r.ok) { if (r.error==='duplicate') showToast('⚠️ Data keluarga ini sudah ada', 'error'); else throw new Error(r.error); return; }
     showToast(editId2?'Data berhasil diupdate ✓':'Data tersimpan ✓');
-    
-    // ✅ LANGSUNG tandai keluarga ini sebagai siapAbsensi=true
     if (editId2) {
       const k = allKeluarga.find(function(x){return Number(x.id)===Number(editId2);});
       if (k) k.siapAbsensi = true;
     }
-    
     resetFormKolektor2(); cancelEdit2();
-    // ✅ Render ulang daftar (keluarga yang di-update akan hilang)
     if(detailRT) renderDaftarKeluargaRT(detailRT);
   } catch(e) {
     if (btn) { btn.disabled=false; btn.style.opacity='1'; btn.innerHTML = editId2?'💾 Update Data':'💾 Simpan'; }
@@ -487,7 +495,6 @@ async function simpanKolektor2() {
   }
 }
 
-// ✅ DIPERBARUI: Hanya tampilkan keluarga yang BELUM siapAbsensi
 function renderDaftarKeluargaRT(rt) {
   const container=document.getElementById('daftarKeluargaRT');
   const infoEl=document.getElementById('rtSearchInfo');
@@ -497,36 +504,29 @@ function renderDaftarKeluargaRT(rt) {
   const totalRT = all.length;
   const sudahSiap = all.filter(function(k){return k.siapAbsensi;}).length;
   const belumSiap = totalRT - sudahSiap;
-  
-  // ✅ Hanya tampilkan yang BELUM siapAbsensi
   let list = all.filter(function(k){return !k.siapAbsensi;});
   if(q){ list=list.filter(function(k){ return k.nama.toLowerCase().includes(q)||k.noRumah.toLowerCase().includes(q)||k.almarhum.some(function(a){return a.toLowerCase().includes(q);}); }); }
-  
   let editingName = '';
   if (editId2) {
     const ek = all.find(function(x){return Number(x.id)===Number(editId2);});
     if (ek) { editingName = ek.nama; list = list.filter(function(k){ return Number(k.id)!==Number(editId2); }); }
   }
-  
   if(infoEl){
     if(q){ infoEl.classList.remove('hidden'); infoEl.innerHTML='Menampilkan <b>'+list.length+'</b> dari '+belumSiap+' keluarga yang belum siap · filter: "'+escapeHtml(q)+'"'; }
     else if(editId2){ infoEl.classList.remove('hidden'); infoEl.innerHTML='<b>1</b> keluarga sedang diedit di atas · <b>'+sudahSiap+'</b> sudah siap absensi'; }
     else if(sudahSiap > 0){ infoEl.classList.remove('hidden'); infoEl.innerHTML='<b>'+sudahSiap+'</b> keluarga sudah siap absensi · <b>'+belumSiap+'</b> belum divalidasi'; }
     else { infoEl.classList.add('hidden'); }
   }
-  
   let editHint = '';
   if (editId2 && editingName) {
     editHint = '<div class="p-3 rounded-lg bg-amber-100 border-2 border-amber-300 mb-2"><div class="flex items-center gap-2"><span class="text-2xl">✏️</span><div><p class="text-sm font-bold text-amber-900">'+escapeHtml(editingName)+' sedang diedit di atas</p><p class="text-xs text-amber-800 mt-0.5">Klik <b>Update Data</b> untuk simpan & langsung pindah ke absensi</p></div></div></div>';
   }
-  
   if(list.length===0){
     container.innerHTML = editHint + (q ? '<p class="text-center text-slate-400 text-sm py-4">Tidak ada yang cocok dengan "'+escapeHtml(q)+'"</p>' : (editId2 ? '<p class="text-center text-slate-400 text-sm py-4">Keluarga ini sedang diedit di atas ↑</p>' : '<p class="text-center text-emerald-600 text-sm py-4 font-semibold">✅ Semua keluarga di RT ini sudah siap absensi!</p>'));
     return;
   }
-  container.innerHTML = editHint + list.map(function(k){ const alm=k.almarhum.join(', '); const no=k.noRumah?' • No '+k.noRumah:''; return '<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition-all" onclick="loadKeluargaToForm2('+k.id+')"><div class="flex items-start justify-between gap-2"><div class="flex-1 min-w-0"><p class="font-semibold text-sm text-slate-900">'+escapeHtml(k.nama)+'</p><p class="text-xs text-emerald-700">RT '+k.rt+no+'</p><p class="text-xs text-slate-600 mt-1">Almarhum: '+escapeHtml(alm)+'</p></div><button onclick="event.stopPropagation(); hapusKeluarga('+k.id+', \''+escapeHtml(k.nama).replace(/'/g,"\\'")+'\')" class="text-xs px-2 py-1 rounded bg-red-100 text-red-700 hover:bg-red-200 flex-shrink-0">🗑</button></div><p class="text-xs text-emerald-800 mt-2 font-semibold">✏️ Klik untuk edit</p></div>'; }).join('');
+  container.innerHTML = editHint + list.map(function(k){ const alm=k.almarhum.join(', '); const no=k.noRumah?' • No '+k.noRumah:''; return '<div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition-all" onclick="loadKeluargaToForm2('+k.id+')"><div class="flex items-start justify-between gap-2"><div class="flex-1 min-w-0"><p class="font-semibold text-sm text-slate-900">'+escapeHtml(k.nama)+'</p><p class="text-xs text-emerald-700">RT '+k.rt+no+'</p><p class="text-xs text-slate-600 mt-1">Almarhum: '+escapeHtml(alm)+'</p></div><button onclick="event.stopPropagation(); hapusKeluarga('+k.id+', \''+escapeHtml(k.nama).replace(/'/g,"\\'")+'\')" class="btn-hapus-kartu" title="Hapus '+escapeHtml(k.nama)+'"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button></div><p class="text-xs text-emerald-800 mt-2 font-semibold">✏️ Klik untuk edit</p></div>'; }).join('');
 }
-
 function loadKeluargaToForm2(id) { const k=allKeluarga.find(function(x){return Number(x.id)===Number(id);}); if(!k) return; document.getElementById('kolNama2').value=k.nama; document.getElementById('kolRt2').value=k.rt; document.getElementById('kolNoRumah2').value=k.noRumah; document.getElementById('almarhumList2').innerHTML=''; k.almarhum.forEach(function(nama){ const div=document.createElement('div'); div.className='flex items-center gap-2 almarhum-item2'; div.innerHTML='<input type="text" value="'+escapeHtml(nama)+'" onkeydown="handleAlmarhumEnter2(event, this)" class="almarhum-input2 flex-1 input-islamic px-3 py-2 rounded-lg text-sm"/><button onclick="hapusAlmarhum2(this)" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex-shrink-0 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>'; document.getElementById('almarhumList2').appendChild(div); }); if(k.almarhum.length===0) tambahAlmarhum2(); setEditMode2(k.id,k.nama); if(detailRT) renderDaftarKeluargaRT(detailRT); document.getElementById('kolNama2').scrollIntoView({behavior:'smooth',block:'center'}); showToast('Data dimuat — edit/tambah almarhum, lalu klik Simpan','info'); }
 async function hapusKeluarga(id,nama){ if(!confirm('Hapus keluarga "'+nama+'" secara permanen?')) return; try{ const r=await apiPost({action:'deleteKeluarga',id:id}); if(!r.ok) throw new Error(r.error); showToast('Keluarga dihapus ✓'); loadAllData().then(function(){ if(detailRT) renderDaftarKeluargaRT(detailRT); }).catch(function(){}); }catch(e){ showToast('Error: '+e.message,'error'); } }
 
@@ -588,10 +588,20 @@ function confirmReset(){ if(!confirm('Reset semua status absensi untuk bulan dep
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ const m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}; return m[c]; }); }
 function showToast(msg,type){ type=type||'success'; const t=document.getElementById('toast'); t.textContent=msg; t.className='fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium'; if(type==='success')t.style.background='#059669'; else if(type==='error')t.style.background='#dc2626'; else t.style.background='#334155'; t.classList.remove('hidden'); setTimeout(function(){ t.classList.add('hidden'); },2500); }
 
+// ✅ DIPERBARUI: initRestore tidak auto-login kalau lastPage === 2
 function initRestore() {
   const s = loadSession();
   if (!s || !s.role || !s.nama) { goToPage(1); return; }
   currentRole = s.role; currentUser = s.nama; detailRT = s.detailRT || null; currentRT = s.currentRT || null;
+  
+  // ✅ Kalau lastPage = 2 (menu utama), tampilkan menu saja — JANGAN auto-login
+  if (s.lastPage === 2) {
+    if (currentRole === 'absensi') document.getElementById('absPetugas').textContent = currentUser;
+    else if (currentRole === 'kolektor') document.getElementById('kolPetugas').textContent = currentUser;
+    goToPage(2);
+    return;
+  }
+  
   showLoading('Memulihkan sesi... ⏳');
   if (currentRole === 'absensi') document.getElementById('absPetugas').textContent = currentUser;
   else document.getElementById('kolPetugas').textContent = currentUser;
