@@ -453,6 +453,7 @@ async function loadAllData(goToPageFlag = true) {
   if (currentRole === 'kolektor') {
     document.getElementById('kolPetugas').textContent = currentUser || '-';
     loadStatistikKolektor();
+    if (document.getElementById('searchInput') && document.getElementById('searchInput').value.trim()) searchKeluarga();
     if (detailRT) renderDaftarKeluargaRT(detailRT);
   }
   else if (currentRole === 'absensi') {
@@ -512,7 +513,7 @@ function searchKeluarga() {
   const q=document.getElementById('searchInput').value.toLowerCase().trim(); const results=document.getElementById('searchResults'); if(!q){results.innerHTML='';return;}
   const tokens=q.split(/\s+/); let filterRt=null, filterNo=null, filterNama=[];
   tokens.forEach(function(t){ if(/^\d{3}$/.test(t)) filterRt=t; else if(/^\d{1,3}$/.test(t)) filterNo=t; else filterNama.push(t); });
-  const filtered=allKeluarga.filter(function(k){ let m=true; if(filterRt&&k.rt!==filterRt)m=false; if(filterNo&&k.noRumah!==filterNo)m=false; if(filterNama.length>0){ if(!filterNama.every(function(n){return k.nama.toLowerCase().includes(n);}))m=false; } return m; });
+  const filtered=allKeluarga.filter(function(k){ if(k.siapAbsensi) return false; let m=true; if(filterRt&&k.rt!==filterRt)m=false; if(filterNo&&k.noRumah!==filterNo)m=false; if(filterNama.length>0){ if(!filterNama.every(function(n){return k.nama.toLowerCase().includes(n);}))m=false; } return m; });
   if(filtered.length===0){ results.innerHTML='<p class="text-xs text-slate-400 text-center py-2">Tidak ditemukan</p>'; return; }
   results.innerHTML=filtered.map(function(k){ const prev=k.almarhum.slice(0,3).map(function(n){return '<span class="text-xs px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800">'+escapeHtml(n)+'</span>';}).join(''); const more=k.almarhum.length>3?'<span class="text-xs text-slate-500">+'+(k.almarhum.length-3)+'</span>':''; const no=k.noRumah?' • No '+k.noRumah:''; const badge=k.siapAbsensi?'<span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Di Absensi</span>':''; return '<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer hover:bg-amber-100" onclick="loadKeluargaToForm('+k.id+')"><p class="font-semibold text-sm text-slate-900">'+escapeHtml(k.nama)+' '+badge+'</p><p class="text-xs text-emerald-700">RT '+k.rt+no+'</p><div class="mt-1 flex flex-wrap gap-1">'+prev+more+'</div></div>'; }).join('');
 }
