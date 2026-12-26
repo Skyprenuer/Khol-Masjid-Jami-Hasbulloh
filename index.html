@@ -207,7 +207,7 @@
           <button onclick="refreshData()" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer font-semibold">↻ Refresh</button>
         </div>
       </div>
-      <button id="btnReset" onclick="klikReset()" class="w-full mb-3 py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold cursor-pointer">🔄 Reset ke Kolektor (klik 5x)</button>
+      <button id="btnReset" onclick="klikReset()" class="w-full mb-3 py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold cursor-pointer">🔄 Reset</button>
       <div id="rtList" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
     </div>
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
@@ -693,11 +693,11 @@ function lanjutSetelahFatihah(){
 }
 function pilihRTSelanjutnya(){ goToPage(5); renderRTListAbsensi(); showToast('Silakan pilih RT berikutnya','info'); }
 function klikReset() {
-  const btn = document.getElementById('btnReset');
+
   resetKlikCount++;
   clearTimeout(resetTimer);
   if (resetKlikCount < 5) {
-    btn.textContent = 'Klik ' + (5 - resetKlikCount) + 'x lagi';
+    
     resetTimer = setTimeout(batalKlikReset, 3000);
     return;
   }
@@ -708,7 +708,6 @@ function klikReset() {
 }
 function batalKlikReset() {
   resetKlikCount = 0;
-  document.getElementById('btnReset').textContent = '🔄 Reset ke Kolektor (klik 5x)';
 }
 async function jalankanReset() {
   showLoading('Mereset data... ⏳');
