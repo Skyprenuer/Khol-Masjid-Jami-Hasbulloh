@@ -205,9 +205,9 @@
         <h3 class="font-semibold text-emerald-900 text-sm">RT yang Perlu Dibacakan</h3>
         <div class="flex items-center gap-2">
           <button onclick="refreshData()" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer font-semibold">↻ Refresh</button>
-          <button onclick="confirmReset()" class="text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold cursor-pointer">🔄 Reset ke Kolektor</button>
         </div>
       </div>
+      <button id="btnReset" onclick="klikReset()" class="w-full mb-3 py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold cursor-pointer">🔄 Reset ke Kolektor (klik 5x)</button>
       <div id="rtList" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
     </div>
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
@@ -379,28 +379,15 @@ function isValidRt(rt) { return /^(00[1-9]|0[1-9]\d)$/.test(normRt(rt)); }
 function formatRtInput(input) { let val = input.value.replace(/\D/g, ''); if (val.length > 3) val = val.substring(0, 3); input.value = val; }
 function goToPage(n) { document.querySelectorAll('section[id^="page"]').forEach(function(p) { p.style.display = 'none'; }); var t = document.getElementById('page' + n); if (t) { t.style.display = 'block'; t.style.animation = 'pageIn .4s ease-out'; } window.scrollTo(0, 0); }
 
-async function enterRole(role) {
-  const session = loadSession();
-  if (session && session.role === role && session.nama) {
-    currentRole = role;
-    currentUser = session.nama;
-    showLoading('Memuat data... ⏳');
-    try {
-      await loadAllData(false);
-      hideLoading();
-      if (role === 'kolektor') goToPage(4);
-      else goToPage(5);
-    } catch(e) {
-      hideLoading();
-      showToast('Gagal memuat data: ' + e.message, 'error');
-    }
-  } else {
-    openPasswordModal(role);
-  }
+function enterRole(role) {
+  // Password selalu diminta setiap kali masuk.
+  openPasswordModal(role);
 }
 
-const PASSWORDS = { absensi: '1234', kolektor: '4321' };
+const PASSWORDS = { absensi: '1234', kolektor: '4321', reset: '1234' };
+let modeReset = false, resetKlikCount = 0, resetTimer = null;
 function openPasswordModal(role) {
+  modeReset = false;
   currentRole = role;
   document.getElementById('passwordInfo').textContent = role === 'absensi' ? 'Khatmil Qur\'an' : 'Kolektor Data';
   document.getElementById('passwordInput').value = '';
@@ -411,10 +398,12 @@ function openPasswordModal(role) {
 function closePasswordModal() { document.getElementById('passwordModal').classList.add('hidden'); }
 function verifyPassword() {
   const val = document.getElementById('passwordInput').value;
-  if (val === PASSWORDS[currentRole]) {
+  if (val === PASSWORDS[modeReset ? 'reset' : currentRole]) {
     closePasswordModal();
+    if (modeReset) { modeReset = false; jalankanReset(); return; }
     document.getElementById('loginRole').textContent = currentRole === 'absensi' ? 'Petugas Khatmil Qur\'an' : 'Petugas Kolektor';
-    document.getElementById('petugasNama').value = '';
+    const s = loadSession();
+    document.getElementById('petugasNama').value = (s && s.role === currentRole) ? s.nama : '';
     goToPage(3);
   } else {
     document.getElementById('passwordError').classList.remove('hidden');
@@ -491,6 +480,15 @@ async function simpanKolektor() {
     // Data yang diedit dari pencarian juga harus masuk ke daftar absensi.
     if (wasEdit) {
       await apiPostRetry({action:'markKeluargaSiap', id:savedId}, 3);
+      // Langsung pindahkan di layar, tanpa menunggu muat ulang dari server.
+      allKeluarga.forEach(function(k) {
+        if (k.id === Number(savedId)) { k.nama = nama; k.rt = rt; k.noRumah = noRumah; k.almarhum = almarhum; k.siapAbsensi = true; }
+      });
+      absensiLog.delete(Number(savedId));
+      totalBacaCount = absensiLog.size;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+      loadStatistikKolektor();
     }
 
     showToast(wasEdit?'Data diupdate & masuk absensi ✓':'Data tersimpan ✓');
@@ -634,7 +632,7 @@ function searchAbsensi() {
   results.innerHTML=filtered.map(function(k){ const dibaca=absensiLog.has(Number(k.id)); const badge=dibaca?'<span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">✓ Sudah</span>':'<span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">Belum</span>'; const lbl=dibaca?'🔄 Baca Ulang':'📖 Baca'; const cls=dibaca?'btn-amber':'btn-islamic'; const no=k.noRumah?' • No '+k.noRumah:''; return '<div class="p-3 rounded-lg bg-white border border-emerald-200 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-sm text-slate-900 truncate">'+escapeHtml(k.nama)+'</p><p class="text-xs text-emerald-700">RT '+k.rt+no+' · '+k.almarhum.length+' almarhum</p></div>'+badge+'</div><button onclick="bacaUlangKeluarga('+k.id+')" class="mt-2 w-full py-2 rounded-lg '+cls+' text-white text-sm font-medium">'+lbl+'</button></div>'; }).join('');
 }
 async function bacaUlangKeluarga(id) { const k=allKeluarga.find(function(x){return Number(x.id)===Number(id);}); if(!k) return; const dibaca=absensiLog.has(Number(id)); if(dibaca){ if(!confirm('Keluarga "'+k.nama+'" (RT '+k.rt+') sudah pernah dibaca.\n\nReset statusnya agar bisa dibaca ulang?')) return; try{ await apiPostChecked({action:'unmarkRead',keluargaId:id,petugas:currentUser}); absensiLog.delete(Number(id)); if(totalBacaCount>0) totalBacaCount--; }catch(e){ showToast('Gagal reset status: '+e.message,'error'); return; } } document.getElementById('absSearchResults').innerHTML=''; document.getElementById('absSearchInput').value=''; pilihRT(k.rt); }
-function renderRTListAbsensi() { const rtSet={}; allKeluarga.forEach(function(k){ if(k.siapAbsensi){ if(!rtSet[k.rt]) rtSet[k.rt]={count:0,sudah:0}; rtSet[k.rt].count++; if(absensiLog.has(Number(k.id))) rtSet[k.rt].sudah++; } }); const rtData=Object.keys(rtSet).sort().map(function(rt){ const d=rtSet[rt]; return {rt:rt,count:d.count,sudah:d.sudah,sisa:d.count-d.sudah}; }); const belum=rtData.filter(function(d){return d.sisa>0;}); const selesai=rtData.length-belum.length; const container=document.getElementById('rtList'); if(rtData.length===0){ container.innerHTML='<p class="col-span-full text-center text-slate-400 text-sm py-8">Belum ada RT yang siap. Hubungi kolektor untuk menandai RT terlebih dahulu.</p>'+(absensiLog.size>0?'<div class="col-span-full text-center"><button onclick="confirmReset()" class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium cursor-pointer">🔄 Reset Status Bacaan untuk Bulan Depan</button><p class="text-xs text-slate-500 mt-2">Menghapus status baca bulan ini (data keluarga tidak dihapus).</p></div>':''); return; } if(belum.length===0){ container.innerHTML='<div class="col-span-full text-center py-8"><div class="text-5xl mb-3">🎉</div><p class="text-base font-bold text-emerald-900">Semua RT sudah selesai dibacakan</p><p class="text-xs text-slate-500 mt-2 leading-relaxed">'+selesai+' RT telah dituntaskan.<br>RT telah kembali ke Kolektor untuk validasi bulan depan.</p><button onclick="confirmReset()" class="mt-4 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium cursor-pointer">🔄 Reset Status Bacaan untuk Bulan Depan</button></div>'; return; } container.innerHTML=belum.map(function(d){ return '<button onclick="pilihRT(\''+d.rt+'\')" class="p-4 rounded-xl border-2 transition-all text-left bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer"><p class="text-lg font-bold text-emerald-900">RT '+d.rt+'</p><p class="text-xs mt-1 text-slate-600">'+d.sisa+' dari '+d.count+' keluarga</p></button>'; }).join(''); }
+function renderRTListAbsensi() { const rtSet={}; allKeluarga.forEach(function(k){ if(k.siapAbsensi){ if(!rtSet[k.rt]) rtSet[k.rt]={count:0,sudah:0}; rtSet[k.rt].count++; if(absensiLog.has(Number(k.id))) rtSet[k.rt].sudah++; } }); const rtData=Object.keys(rtSet).sort().map(function(rt){ const d=rtSet[rt]; return {rt:rt,count:d.count,sudah:d.sudah,sisa:d.count-d.sudah}; }); const belum=rtData.filter(function(d){return d.sisa>0;}); const selesai=rtData.length-belum.length; const container=document.getElementById('rtList'); if(rtData.length===0){ container.innerHTML='<p class="col-span-full text-center text-slate-400 text-sm py-8">Belum ada RT yang siap. Hubungi kolektor untuk menandai RT terlebih dahulu.</p>'; return; } if(belum.length===0){ container.innerHTML='<div class="col-span-full text-center py-8"><div class="text-5xl mb-3">🎉</div><p class="text-base font-bold text-emerald-900">Semua RT sudah selesai dibacakan</p><p class="text-xs text-slate-500 mt-2 leading-relaxed">'+selesai+' RT telah dituntaskan.</p></div>'; return; } container.innerHTML=belum.map(function(d){ return '<button onclick="pilihRT(\''+d.rt+'\')" class="p-4 rounded-xl border-2 transition-all text-left bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer"><p class="text-lg font-bold text-emerald-900">RT '+d.rt+'</p><p class="text-xs mt-1 text-slate-600">'+d.sisa+' dari '+d.count+' keluarga</p></button>'; }).join(''); }
 function pilihRT(rt) { const count=allKeluarga.filter(function(k){return k.rt===rt&&k.siapAbsensi;}).length; const sudah=allKeluarga.filter(function(k){return k.rt===rt&&k.siapAbsensi&&absensiLog.has(Number(k.id));}).length; if(count===0){ showToast('Tidak ada data untuk RT ini','error'); return; } if(sudah===count){ showToast('RT ini sudah selesai dibacakan','info'); return; } currentRT=rt; currentCards=allKeluarga.filter(function(k){return k.rt===rt&&k.siapAbsensi&&!absensiLog.has(Number(k.id));}); currentIndex=0; cardChecks=null; document.getElementById('currentRT').textContent=rt; document.getElementById('totalCount').textContent=currentCards.length; document.getElementById('totalBacaDisplay').textContent=totalBacaCount; renderCard(); goToPage(6); }
 function toggleCardCheck(i) { if (!cardChecks) return; cardChecks.arr[i] = !cardChecks.arr[i]; renderCard(); }
 function renderCard() {
@@ -694,7 +692,40 @@ function lanjutSetelahFatihah(){
   goToPage(6); renderCard();
 }
 function pilihRTSelanjutnya(){ goToPage(5); renderRTListAbsensi(); showToast('Silakan pilih RT berikutnya','info'); }
-function confirmReset(){ if(!confirm('Reset semua status bacaan untuk bulan depan?\n\nData keluarga TIDAK dihapus. Semua RT yang sudah divalidasi akan muncul lagi di Kolektor.')) return; apiPostChecked({action:'reset'}).then(function(){ absensiLog.clear(); totalBacaCount=0; showToast('Reset berhasil ✓'); clearSession(); goToPage(1); }).catch(function(e){ showToast('Error: '+e.message,'error'); }); }
+function klikReset() {
+  const btn = document.getElementById('btnReset');
+  resetKlikCount++;
+  clearTimeout(resetTimer);
+  if (resetKlikCount < 5) {
+    btn.textContent = 'Klik ' + (5 - resetKlikCount) + 'x lagi';
+    resetTimer = setTimeout(batalKlikReset, 3000);
+    return;
+  }
+  batalKlikReset();
+  openPasswordModal(currentRole);
+  modeReset = true;
+  document.getElementById('passwordInfo').textContent = 'Reset semua data absensi ke Kolektor';
+}
+function batalKlikReset() {
+  resetKlikCount = 0;
+  document.getElementById('btnReset').textContent = '🔄 Reset ke Kolektor (klik 5x)';
+}
+async function jalankanReset() {
+  showLoading('Mereset data... ⏳');
+  try {
+    await apiPostChecked({ action: 'reset' });
+    allKeluarga.forEach(function(k) { k.siapAbsensi = false; });
+    absensiLog.clear(); totalBacaCount = 0;
+    renderRTListAbsensi();
+    document.getElementById('absSearchInput').value = '';
+    document.getElementById('absSearchResults').innerHTML = '';
+    hideLoading();
+    showToast('Semua data kembali ke Kolektor ✓');
+  } catch (e) {
+    hideLoading();
+    showToast('Error: ' + e.message, 'error');
+  }
+}
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ const m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}; return m[c]; }); }
 function showToast(msg,type){ type=type||'success'; const t=document.getElementById('toast'); t.textContent=msg; t.className='fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-medium'; if(type==='success')t.style.background='#059669'; else if(type==='error')t.style.background='#dc2626'; else t.style.background='#334155'; t.classList.remove('hidden'); setTimeout(function(){ t.classList.add('hidden'); },2500); }
 
